@@ -33,7 +33,9 @@
 
 ```text
 README.md             # 本说明文档，照着做即可
-.gemini/GEMINI.md     # 对应 ~/.gemini/GEMINI.md（agy 全局规则，本机维护）
+.gemini/              # 对应 ~/.gemini/（agy 规则与配置，本机维护，见 .gemini/README.md）
+├── GEMINI.md         # 全局规则
+└── config/           # config.json（禁 swarm）、agents/lean.md
 .pi/agent/            # 对应 ~/.pi/agent/ 目录（只入库配置类文件，排除清单见步骤 2）
 ├── settings.json      # 主配置：扩展清单 + 工具裁剪 + TUI + 插件参数
 ├── subagents.json     # 子代理隔离与并发策略（worktree 隔离、禁止套娃）

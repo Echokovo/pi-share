@@ -1,0 +1,38 @@
+# agy（Antigravity CLI）侧配置
+
+本目录镜像 `~/.gemini/`，与 pi 侧的 `.pi/agent/` 一起用 git 维护。只本地 commit、不 push：
+规则和配置绑本机路径与 WSL 环境，放到公开仓库会让读者误以为 pi 配置也该长这样。
+
+| 仓库路径 | 落位 | 说明 |
+|---|---|---|
+| `GEMINI.md` | `~/.gemini/GEMINI.md` | 全局规则唯一实体；其余三个候选路径（`~/.gemini/AGENTS.md`、`~/.gemini/config/{AGENTS,GEMINI}.md`）不放文件——agy 按解析路径去重，两份会被注入两遍 |
+| `config/config.json` | `~/.gemini/config/config.json` | 禁用内置 `swarm` 插件 |
+| `config/agents/lean.md` | `~/.gemini/config/agents/lean.md` | Orca 启动时用 `--agent lean`：只有 frontmatter 和 7 个工具白名单，没有正文 |
+| `docs/agy-surface.md` | 仅本机（暂不入库） | agy 可配置面实测（hooks / MCP / settings / 插件 / skills / 规则 / 子代理，107 条证据） |
+| `docs/agy-ecosystem.md` | 仅本机（暂不入库） | 官方文档事实与插件生态清单（当前不装插件） |
+
+部署：
+
+```bash
+cp .gemini/GEMINI.md ~/.gemini/GEMINI.md
+cp -r .gemini/config/. ~/.gemini/config/
+```
+
+## 不入库的文件
+
+- `~/.gemini/config/hooks.json`：Orca 客户端投放的 `orca-status` hook，随客户端版本更新，不手改。
+- `~/.gemini/config/mcp_config.json`：空文件，没有 MCP server。
+- `~/.gemini/config/skills/`：9 个 skill 由 `npx skills`（7 个）与 `orca skills install`（orchestration、orca-cli）安装后搬到 `~/.gemini/config/skills/`，见 `../AGENTS.md` §5.1。
+- `~/.gemini/antigravity-cli/`：二进制与运行时（日志、brain、内置 skill）。
+
+## agy 升级后要重跑
+
+- **删内置 skill**：`~/.gemini/antigravity-cli/builtin/skills/` 只留 `agy-customizations`、`antigravity_guide`，其余删掉——升级会重新解出全部。
+- **关自动更新**：`~/.bashrc` 里 `AGY_CLI_DISABLE_AUTO_UPDATE=true`（必须是 `true`，`1` 无效）。
+- 依据见 `docs/agy-surface.md` §10；`lean` 与默认 agent 的差异见同文件。
+
+## 与 pi 侧的关系
+
+两侧共用 `~/.agents/skills`（skills）与 `~/ws/*/AGENTS.md`（项目约定），其余各管各的：
+`~/.pi/agent/` 是 pi 的扩展、模型、子代理与压缩记忆，不往 agy 搬；agy 侧也不接 pi 的自建端点。
+分工与派发流程见仓库根 `AGENTS.md`（本机留档）。

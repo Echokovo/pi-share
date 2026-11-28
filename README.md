@@ -14,8 +14,8 @@
 > ⚙️ **哪些是通用的，哪些只是我的本机偏好？**
 > 通用：扩展清单、子代理/记忆/搜索配置、TUI 降噪与预算策略，换台机器可直接照抄。
 > 本机偏好（按自己的环境改或整段删，不影响其余配置生效）：
-> - `agent/AGENTS.md`：`~/ws` 工作区目录约定、WSL2 + Docker 的 mirrored 网络限制、PaddleOCR-VL 路径、飞书通知格式。
-> - `agent/settings.json`：`terminal.images: "kitty"`（非 Kitty 终端改成 `"auto"`）、`theme` / `defaultThinkingLevel` / `tokenSpeed` 配色等外观与口味项、`pi-channels` 的飞书 adapter 与 `recipient`。
+> - `.pi/agent/AGENTS.md`：`~/ws` 工作区目录约定、WSL2 + Docker 的 mirrored 网络限制、PaddleOCR-VL 路径、飞书通知格式。
+> - `.pi/agent/settings.json`：`terminal.images: "kitty"`（非 Kitty 终端改成 `"auto"`）、`theme` / `defaultThinkingLevel` / `tokenSpeed` 配色等外观与口味项、`pi-channels` 的飞书 adapter 与 `recipient`。
 
 > 💡 **让 Agent 代劳？** 你可以直接把下面这段话复制并发送给当前正在用的 agent（如 pi、OpenCode、Claude Code 等）：
 > 
@@ -33,7 +33,8 @@
 
 ```text
 README.md             # 本说明文档，照着做即可
-agent/                # 对应 ~/.pi/agent/ 目录（只入库配置类文件，排除清单见步骤 2）
+.gemini/GEMINI.md     # 对应 ~/.gemini/GEMINI.md（agy 全局规则，本机维护）
+.pi/agent/            # 对应 ~/.pi/agent/ 目录（只入库配置类文件，排除清单见步骤 2）
 ├── settings.json      # 主配置：扩展清单 + 工具裁剪 + TUI + 插件参数
 ├── subagents.json     # 子代理隔离与并发策略（worktree 隔离、禁止套娃）
 ├── web-search.json    # web_access 路由与摘要模型配置
@@ -47,7 +48,7 @@ agent/                # 对应 ~/.pi/agent/ 目录（只入库配置类文件，
 
 ### 步骤 1：安装扩展
 
-确保环境中 `git` 与 `npm` 可用，运行以下命令（已与 `agent/settings.json` 完全对齐）：
+确保环境中 `git` 与 `npm` 可用，运行以下命令（已与 `.pi/agent/settings.json` 完全对齐）：
 
 ```bash
 # 核心记忆与文档裁剪
@@ -76,16 +77,16 @@ pi install npm:@ssk_dev/pi-web-access-lean
 
 ### 步骤 2：落位配置文件
 
-仓库中的 `agent/` 目录对应 `~/.pi/agent/`（排除凭据与运行时缓存）。直接同步即可：
+仓库中的 `.pi/agent/` 目录对应 `~/.pi/agent/`（排除凭据与运行时缓存）。直接同步即可：
 
 ```bash
 mkdir -p ~/.pi/agent
-cp -r agent/* ~/.pi/agent/
+cp -r .pi/agent/. ~/.pi/agent/
 ```
 
 > ⚠️ **落地检查**：
 > - 若已有配置，建议先 `diff` 备份后再覆盖。
-> - `agent/AGENTS.md` 里的 `~/ws` 工作区约定、WSL2/Docker、PaddleOCR-VL、飞书通知属本机偏好，可按自己的环境删改。
+> - `.pi/agent/AGENTS.md` 里的 `~/ws` 工作区约定、WSL2/Docker、PaddleOCR-VL、飞书通知属本机偏好，可按自己的环境删改。
 > - 检查 `~/.pi/agent/settings.json`：若使用飞书通知，将 `pi-channels.routes.ops.recipient` 改为你的飞书 chat ID；若暂不需要通知，将 `pi-ask-reminder.enabled` 设为 `false` 即可。
 > - 若终端不是 Kitty，把 `terminal.images` 从 `"kitty"` 改为 `"auto"`，否则行内图片可能不显示。
 
@@ -403,7 +404,7 @@ pi --resume        # 列出来挑一个
 
 ---
 
-## 5. 子代理治理（`agent/agents/`）
+## 5. 子代理治理（`.pi/agent/agents/`）
 
 由 `@ssk_dev/pi-subagents-lean` 调度，置于 `~/.pi/agent/agents/`：
 
@@ -422,15 +423,11 @@ pi --resume        # 列出来挑一个
 
 ---
 
-## 6. 全局工作约定（`agent/AGENTS.md`）
+## 6. 全局工作约定（`.pi/agent/AGENTS.md`）
 
-置于 `~/.pi/agent/AGENTS.md`，对当前设备上运行的所有 pi 进程强制生效。核心包含：
-- **硬性安全防线**：密钥、Token、Cookie 严禁写进任何文件、代码、日志或命令参数；不为“测试全绿”而删改既有测试断言。
-- **先问再动**：`git push` 仅在用户明示后执行；`git commit` 在用户未明示或需要先审查变更时，先跑 `git status`（必要时附 `git diff` 摘要）汇报并确认；`git reset --hard/clean/rebase`、`gh pr create/merge/close`、`gh release`、`sudo`，以及改动任务范围外文件、新增架构依赖、改数据库 Schema、ssh remote 目录与配置，一律先确认。
-- **不动他人成果**：静默回撤或覆盖仓库中与当前任务上下文不符的现有修改属于禁区——那可能是用户或其他 Agent 的改动，须保留并先确认。
-- **子代理分工**：主会话负责拆解、决策、验收与整合；需读 3 个以上文件定位位置、日志/测试/OCR 等大输出、边界清晰的实现与文档同步、独立审查交给子代理。只并行互不依赖且文件所有权不重叠的任务，并发写同一仓库时用 `isolation: "worktree"`。
-- **编码与排错原则**：按「现有命令 → 删旧或复用 → 平台与依赖 → 最小改动 → 新抽象」取第一个足够的方案；只写当前需求用得上的代码，新抽象、新依赖与防御式代码都要有当前用途；协议、解析、序列化等用成熟库；连续三次失败即停并指出可疑假设。
-- **任务交付自省交代**：阶段任务汇报必须包含 **「验证 / 盲区 / 假设 / 副作用」** 四段式自检，杜绝“全绿即通过”的盲区。
-- **本机运维小节（可选）**：常用命令、WSL2 Docker 网络限制、飞书通知格式、压缩记忆的 `recall` 检索约定，随文件一并落位；不属于这些环境时整段删掉即可。
-- **工作区约定（本机偏好）**：`~/ws` 一个主题一个目录；本人或维护项目根目录须有 `README.md`，第三方源码统一放 `~/ws/repos/<repo>/` 仅供阅读排查、不提交。
-- **分层优先级**：项目级 `AGENTS.md` 永远高于全局配置，全局约定仅承载最底层的操作安全基准。
+置于 `~/.pi/agent/AGENTS.md`，对当前设备上运行的所有 pi 进程强制生效；项目级 `AGENTS.md` 永远优先于它，全局只管最底层的操作安全基准。正文见 [`.pi/agent/AGENTS.md`](.pi/agent/AGENTS.md)，这里只列骨架，细则不在两处同时维护：
+
+- **行为边界**：三条禁区——密钥/Token/Cookie 不进任何文件、代码、日志或命令参数；不为“测试全绿”删改既有测试断言；不静默回撤他人改动。`git push`/`commit`、`git reset --hard/clean/rebase`、`gh pr/merge/close`、`gh release`、`sudo`、改动任务范围外文件或 Schema、ssh remote 目录，一律先问。
+- **编码与排错**：按「现有能力 → 删旧复用 → 平台与依赖 → 最小改动 → 新抽象」取第一个足够方案；连续三次失败即停并指出可疑假设。
+- **子代理与交付**：主会话保留拆解、决策与最终验收；广度只读检索交给 `Explore`，大输出与边界清晰的实现交给 `general-purpose`。工程交付须附「验证 / 盲区 / 假设 / 副作用」四段自省，纯问答免附。
+- **本机偏好（可整段删）**：`~/ws` 工作区约定、WSL2 + Docker mirrored 网络限制、PaddleOCR-VL、飞书通知格式、压缩记忆 `recall` 约定。

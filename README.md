@@ -14,8 +14,8 @@
 > ⚙️ **哪些是通用的，哪些只是我的本机偏好？**
 > 通用：扩展清单、子代理/记忆/搜索配置、TUI 降噪与预算策略，换台机器可直接照抄。
 > 本机偏好（按自己的环境改或整段删，不影响其余配置生效）：
-> - `.pi/agent/AGENTS.md`：`~/ws` 工作区目录约定、WSL2 + Docker 的 mirrored 网络限制、PaddleOCR-VL 路径、飞书通知格式。
-> - `.pi/agent/settings.json`：`terminal.images: "kitty"`（非 Kitty 终端改成 `"auto"`）、`theme` / `defaultThinkingLevel` / `tokenSpeed` 配色等外观与口味项、`pi-channels` 的飞书 adapter 与 `recipient`。
+> - `home/.pi/agent/AGENTS.md`：`~/ws` 工作区目录约定、WSL2 + Docker 的 mirrored 网络限制、PaddleOCR-VL 路径、飞书通知格式。
+> - `home/.pi/agent/settings.json`：`terminal.images: "kitty"`（非 Kitty 终端改成 `"auto"`）、`theme` / `defaultThinkingLevel` / `tokenSpeed` 配色等外观与口味项、`pi-channels` 的飞书 adapter 与 `recipient`。
 
 > 💡 **让 Agent 代劳？** 你可以直接把下面这段话复制并发送给当前正在用的 agent（如 pi、OpenCode、Claude Code 等）：
 > 
@@ -33,15 +33,16 @@
 
 ```text
 README.md             # 本说明文档，照着做即可
-.gemini/              # 对应 ~/.gemini/（agy 规则与配置，本机维护，见 .gemini/README.md）
-├── GEMINI.md         # 全局规则
-└── config/           # config.json（禁 swarm）、agents/lean.md
-.pi/agent/            # 对应 ~/.pi/agent/ 目录（只入库配置类文件，排除清单见步骤 2）
-├── settings.json      # 主配置：扩展清单 + 工具裁剪 + TUI + 插件参数
-├── subagents.json     # 子代理隔离与并发策略（worktree 隔离、禁止套娃）
-├── web-search.json    # web_access 路由与摘要模型配置
-├── AGENTS.md          # 全局工作约定（每次会话默认注入上下文）
-└── agents/            # 自定义子代理（Explore / general-purpose / Plan）
+home/                 # 镜像 home 布局，落位即 cp 到 ~；不要在仓库根直接放 .pi/
+├── .pi/agent/        # 对应 ~/.pi/agent/ 目录（只入库配置类文件，排除清单见步骤 2）
+│   ├── settings.json  # 主配置：扩展清单 + 工具裁剪 + TUI + 插件参数
+│   ├── subagents.json # 子代理隔离与并发策略（worktree 隔离、禁止套娃）
+│   ├── web-search.json # web_access 路由与摘要模型配置
+│   ├── AGENTS.md      # 全局工作约定（每次会话默认注入上下文）
+│   └── agents/        # 自定义子代理（Explore / general-purpose / Plan）
+└── .gemini/          # 对应 ~/.gemini/（agy 规则与配置，本机维护，见 docs/gemini.md）
+    ├── GEMINI.md     # 全局规则
+    └── config/       # config.json（禁 swarm）、agents/lean.md
 ```
 
 ---
@@ -50,7 +51,7 @@ README.md             # 本说明文档，照着做即可
 
 ### 步骤 1：安装扩展
 
-确保环境中 `git` 与 `npm` 可用，运行以下命令（已与 `.pi/agent/settings.json` 完全对齐）：
+确保环境中 `git` 与 `npm` 可用，运行以下命令（已与 `home/.pi/agent/settings.json` 完全对齐）：
 
 ```bash
 # 核心记忆与文档裁剪
@@ -79,16 +80,16 @@ pi install npm:@ssk_dev/pi-web-access-lean
 
 ### 步骤 2：落位配置文件
 
-仓库中的 `.pi/agent/` 目录对应 `~/.pi/agent/`（排除凭据与运行时缓存）。直接同步即可：
+仓库中的 `home/.pi/agent/` 目录对应 `~/.pi/agent/`（排除凭据与运行时缓存）。直接同步即可：
 
 ```bash
 mkdir -p ~/.pi/agent
-cp -r .pi/agent/. ~/.pi/agent/
+cp -r home/.pi/agent/. ~/.pi/agent/
 ```
 
 > ⚠️ **落地检查**：
 > - 若已有配置，建议先 `diff` 备份后再覆盖。
-> - `.pi/agent/AGENTS.md` 里的 `~/ws` 工作区约定、WSL2/Docker、PaddleOCR-VL、飞书通知属本机偏好，可按自己的环境删改。
+> - `home/.pi/agent/AGENTS.md` 里的 `~/ws` 工作区约定、WSL2/Docker、PaddleOCR-VL、飞书通知属本机偏好，可按自己的环境删改。
 > - 检查 `~/.pi/agent/settings.json`：若使用飞书通知，将 `pi-channels.routes.ops.recipient` 改为你的飞书 chat ID；若暂不需要通知，将 `pi-ask-reminder.enabled` 设为 `false` 即可。
 > - 若终端不是 Kitty，把 `terminal.images` 从 `"kitty"` 改为 `"auto"`，否则行内图片可能不显示。
 
@@ -316,7 +317,7 @@ pi --resume        # 列出来挑一个
 
 ---
 
-## 5. 子代理治理（`.pi/agent/agents/`）
+## 5. 子代理治理（`home/.pi/agent/agents/`）
 
 由 `@ssk_dev/pi-subagents-lean` 调度，置于 `~/.pi/agent/agents/`：
 
@@ -335,9 +336,9 @@ pi --resume        # 列出来挑一个
 
 ---
 
-## 6. 全局工作约定（`.pi/agent/AGENTS.md`）
+## 6. 全局工作约定（`home/.pi/agent/AGENTS.md`）
 
-置于 `~/.pi/agent/AGENTS.md`，对当前设备上运行的所有 pi 进程强制生效；项目级 `AGENTS.md` 永远优先于它，全局只管最底层的操作安全基准。正文见 [`.pi/agent/AGENTS.md`](.pi/agent/AGENTS.md)，这里只列骨架，细则不在两处同时维护：
+置于 `~/.pi/agent/AGENTS.md`，对当前设备上运行的所有 pi 进程强制生效；项目级 `AGENTS.md` 永远优先于它，全局只管最底层的操作安全基准。正文见 [`home/.pi/agent/AGENTS.md`](home/.pi/agent/AGENTS.md)，这里只列骨架，细则不在两处同时维护：
 
 - **行为边界**：三条禁区——密钥/Token/Cookie 不进任何文件、代码、日志或命令参数；不为“测试全绿”删改既有测试断言；不静默回撤他人改动。`git push`/`commit`、`git reset --hard/clean/rebase`、`gh pr/merge/close`、`gh release`、`sudo`、改动任务范围外文件或 Schema、ssh remote 目录，一律先问。
 - **编码与排错**：按「现有能力 → 删旧复用 → 平台与依赖 → 最小改动 → 新抽象」取第一个足够方案；连续三次失败即停并指出可疑假设。

@@ -7,7 +7,7 @@
 |---|---|---|
 | `GEMINI.md` | `~/.gemini/GEMINI.md` | 全局规则唯一实体；其余三个候选路径（`~/.gemini/AGENTS.md`、`~/.gemini/config/{AGENTS,GEMINI}.md`）不放文件——agy 按解析路径去重，两份会被注入两遍 |
 | `config/config.json` | `~/.gemini/config/config.json` | 禁用内置 `swarm` 插件 |
-| `config/agents/lean.md` | `~/.gemini/config/agents/lean.md` | Orca 启动时用 `--agent lean`：只有 frontmatter 和 7 个工具白名单，没有正文 |
+| `config/agents/lean.md` | `~/.gemini/config/agents/lean.md` | Orca 启动时用 `--agent lean`：只有 frontmatter 和 7 个工具白名单，没有正文。不要加 `mainAgent: true`——它会让 lean 变成全局默认 agent，连普通调用也走自定义 agent 计费；1.5.17 起这类调用按 4 倍费率算（见 `../AGENTS.md` §5.2） |
 
 部署：
 
@@ -29,7 +29,7 @@ cp -r home/.gemini/config/. ~/.gemini/config/
 
 - `~/.gemini/config/hooks.json`：Orca 客户端投放的 `orca-status` hook，随客户端版本更新，不手改。
 - `~/.gemini/config/mcp_config.json`：空文件，没有 MCP server。
-- `~/.gemini/config/skills/`：9 个 skill 由 `npx skills`（7 个）与 `orca skills install`（orchestration、orca-cli）安装后搬到 `~/.gemini/config/skills/`，见 `../AGENTS.md` §5.1。
+- `~/.gemini/config/skills/`：5 个 skill 由 `npx skills`（`google-developer-docs`、`microsoft-writing-style`、`code-review-and-quality`）与 `orca skills install`（`orchestration`、`orca-cli`）安装后搬到 `~/.gemini/config/skills/`，见 `../AGENTS.md` §5.1。
 - `~/.gemini/antigravity-cli/`：二进制与运行时（日志、brain、内置 skill）。
 
 ## agy 升级后要重跑

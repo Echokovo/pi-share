@@ -34,7 +34,7 @@ cp -r home/.gemini/config/. ~/.gemini/config/
 
 ## agy 升级后要重跑
 
-- **删内置 skill**：`~/.gemini/antigravity-cli/builtin/skills/` 只留 `agy-customizations`、`antigravity_guide`，其余删掉——升级会重新解出全部。自动更新开着，所以这一步交给 `~/.local/bin/agy-prune-builtin`，它挂在 `agy-usage-sample.service` 每次触发时先跑（每 20 分钟），升级后最多 20 分钟内清干净。
+- **清空内置 skill**：`~/.gemini/antigravity-cli/builtin/skills/` 整个目录清空（`agy-customizations`、`antigravity_guide` 也删），`/skills` 只剩 `~/.gemini/config/skills/` 里自选的 5 个。升级会重新解出全部，自动更新开着，所以这一步交给 `~/.local/bin/agy-prune-builtin`，它挂在 `agy-usage-sample.service` 每次触发时先跑（每 20 分钟），升级后最多 20 分钟内清干净。
 - **自动更新保持开启**：不要再设 `AGY_CLI_DISABLE_AUTO_UPDATE`；升级本身不需要人工介入。
 - 依据见 `../docs/agy-surface.md` §10；`lean` 与默认 agent 的差异见同文件。
 

@@ -87,6 +87,15 @@ mkdir -p ~/.pi/agent
 cp -r home/.pi/agent/. ~/.pi/agent/
 ```
 
+> 💡 **少一步同步（可选）**：两份规则正文可以直接做成符号链接，其余文件仍用 `cp`。以后改仓库文件即对 `~` 生效：
+>
+> ```bash
+> ln -sfn "$PWD/home/.pi/agent/AGENTS.md" ~/.pi/agent/AGENTS.md
+> ln -sfn "$PWD/home/.gemini/GEMINI.md"   ~/.gemini/GEMINI.md
+> ```
+>
+> 代价是仓库目录一旦移动或删除，这两份全局规则就断链失效，且不会报错。
+
 > ⚠️ **落地检查**：
 > - 若已有配置，建议先 `diff` 备份后再覆盖。
 > - `home/.pi/agent/AGENTS.md` 里的 `~/ws` 工作区约定、WSL2/Docker、PaddleOCR-VL、飞书通知、Orca worker 模式属本机偏好，可按自己的环境删改。
@@ -127,6 +136,7 @@ npx skills add Neeeophytee/agent-stylebooks -g -s google-developer-docs
 npx skills add Neeeophytee/agent-stylebooks -g -s microsoft-writing-style
 ```
 
+- 只用 agy（Antigravity CLI）的话，`grill-me` / `grill-with-docs` / `grilling` / `domain-modeling` 这四个可以不装：agy 自带内建斜杠命令 `/grill-me`（一次一问、先查代码库），且与同名 skill 冲突时内建优先。
 - **常用命令**：`npx skills ls -g` 查看列表，`npx skills update -g` 同步上游更新。
 - **使用方式**：按需自动触发，也可通过 `/skill:<name>` 强制载入会话。
 

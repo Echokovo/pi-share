@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+# 按天汇总 agy 的「API 等值成本」与「周额度消耗」，给出 pp/$ 与 $/pp。
+# 数据源：~/.local/state/agy-usage/usage.csv（agy-usage-sample 采样，记 min/max 两态）
+#         ~/.gemini/antigravity-cli/brain/*/.system_generated/logs/transcript*.jsonl（每步 token）
+# 费率：Gemini 4 Neon 列表价（in $3/M, out $15/M, cache read $0.15/M）；其他模型同此近似，
+#       只做横向比较，不等于真实计费。
+# 区间只在「前后两个采样点都同时看到两态」时才计入，避免服务端双快照抖动被当成消耗。
+set -u
+BRAIN="$HOME/.gemini/antigravity-cli/brain"
+LOG_DIR="$HOME/.gemini/antigravity-cli/log"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/agy-usage"
+CSV="$STATE_DIR/usage.csv"
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+
+[ -s "$CSV" ] || { echo "还没有采样数据：$CSV" >&2; exit 1; }
+
+# 1) 采样点 → epoch,weekly_min,weekly_max,version
+tail -n +2 "$CSV" | awk -F, 'NF>=6 && $3!="" {print $1","$2","$3","$4","$5","$6}' |
+while IFS=, read -r ts wmin wmax hmin hmax ver; do
+  printf '%s,%s,%s,%s,%s,%s\n' "$(date -d "$ts" +%s)" "$wmin" "$wmax" "$hmin" "$hmax" "$ver"
+done | sort -t, -k1,1n >"$WORK/samples"
+
+# 2a) 会话 id → agent 类型（自定义 agent = agentScript=true，默认 = false）
+# 日志里有 "Created conversation <uuid>"，同文件的 agentScript 标记即该会话的类型。
+: >"$WORK/convtype"
+if compgen -G "$LOG_DIR/cli-*.log" >/dev/null; then
+  for f in "$LOG_DIR"/cli-*.log; do
+    if grep -q "agentScript=true" "$f" 2>/dev/null; then t=custom
+    elif grep -q "agentScript=false" "$f" 2>/dev/null; then t=default
+    else continue; fi
+    grep -o "Created conversation [0-9a-f-]\{36\}" "$f" 2>/dev/null |
+      awk -v t="$t" '{print $3","t}'
+  done >"$WORK/convtype"
+fi
+
+# 2b) token 记录（每个会话只取一份 transcript，避免重复计数），带 agent 类型
+: >"$WORK/tokens"
+for d in "$BRAIN"/*/; do
+  f="$d/.system_generated/logs/transcript_full.jsonl"
+  [ -s "$f" ] || f="$d/.system_generated/logs/transcript.jsonl"
+  [ -s "$f" ] || continue
+  cid=$(basename "$d")
+  t=$(awk -F, -v c="$cid" '$1==c {print $2; exit}' "$WORK/convtype")
+  jq -r --arg t "${t:-unknown}" 'select(.output_tokens != null and .created_at != null)
+         | [(.created_at|fromdateiso8601), (.input_tokens // 0), (.output_tokens // 0), (.cache_read_tokens // 0), $t] | @tsv' \
+         "$f" 2>/dev/null >>"$WORK/tokens"
+done
+
+# 3) 逐条 token 成本（按时间排序，供区间精确取和）
+awk -F'\t' '{printf "%s\t%.8f\t%s\n", $1, $2*3/1e6+$3*15/1e6+$4*0.15/1e6, $5}' "$WORK/tokens" |
+sort -k1,1n >"$WORK/cost"
+
+# 4) 区间明细 + 日汇总
+# 额度侧：A 侧取 max、B 侧取 min；单态采样按「离上一轮哪一侧更近」归类。
+# 成本侧：按采样时间戳精确切分逐条 token 成本，不再按小时整段计入（否则同一小时内
+# 两个区间会重复计数，且历史区间数值会随后续 token 增加而变化）。
+awk '
+FNR==NR { split($0,a,","); n++; ts[n]=a[1]; wmin[n]=a[2]; wmax[n]=a[3]; hmin[n]=a[4]; hmax[n]=a[5]; ver[n]=a[6]; next }
+{ nt++; ct[nt]=$1; cc2[nt]=$2; cty[nt]=$3 }
+END{
+  haveA=0; haveB=0;
+  for (i=1;i<=n;i++) {
+    if (wmin[i] < wmax[i]) { Aw[i]=wmax[i]; Bw[i]=wmin[i]; Ah[i]=hmax[i]; Bh[i]=hmin[i]; haveA=1; haveB=1 }
+    else {
+      v=wmin[i]; vh=hmin[i];
+      if (!haveA || !haveB) { Aw[i]=v; Ah[i]=vh }
+      else {
+        if (v >= (Aw[i-1]+Bw[i-1])/2) { Aw[i]=v; Ah[i]=vh } else { Bw[i]=v; Bh[i]=vh }
+      }
+    }
+  }
+  printf "== 区间明细 ==\n"
+  printf "%-17s %-8s %9s %8s %8s %8s %8s %8s\n", "时间窗", "agy", "Δ周额度", "Δ5h", "5h/4", "$总", "$默认", "$自定义"
+  for (i=2;i<=n;i++) {
+    if (Aw[i-1]=="" || Aw[i]=="") continue;
+    dw=(Aw[i-1]-Aw[i])*100;
+    if (dw<=0) continue;
+    dh=(Ah[i-1]!="" && Ah[i]!="") ? (Ah[i-1]-Ah[i])*100 : 0;
+    c=0; cdef=0; ccus=0;
+    for (k=1;k<=nt;k++) if (ct[k] > ts[i-1] && ct[k] <= ts[i]) { c+=cc2[k]; if (cty[k]=="custom") ccus+=cc2[k]; else if (cty[k]=="default") cdef+=cc2[k] }
+    day=strftime("%Y-%m-%d", ts[i-1]);
+    dpp[day]+=dw; dc[day]+=c; dh5[day]+=dh; ver[day]=ver[i];
+    ddef[day]+=cdef; dcus[day]+=ccus;
+    printf "%s %s→%s %-8s %7.2fpp %7.2fpp %7.2fpp %8.4f %8.4f %8.4f\n",
+      day, strftime("%H:%M",ts[i-1]), strftime("%H:%M",ts[i]), ver[i], dw, dh, (dh>0?dh/4:0), c, cdef, ccus;
+  }
+  printf "\n== 日汇总 ==\n"
+  printf "%-10s %-8s %9s %8s %8s %8s %8s %6s %6s\n", "日期", "agy", "Δ周额度", "Δ5h/4", "$总", "$默认", "$自定义", "pp/$", "$/pp"
+  tp=0; tc=0; tdef=0; tcus=0;
+  for (day in dpp) {
+    tdef+=ddef[day]; tcus+=dcus[day];
+    printf "%-10s %-8s %7.2fpp %6.2fpp %8.4f %8.4f %8.4f %6.2f %6.2f\n", day, ver[day], dpp[day], dh5[day]/4, dc[day], ddef[day], dcus[day], (dc[day]>0?dpp[day]/dc[day]:0), (dpp[day]>0?dc[day]/dpp[day]:0);
+    tp+=dpp[day]; tc+=dc[day];
+  }
+  if (tp>0 && tc>0) printf "%-10s %-8s %7.2fpp %8s %8.4f %8.4f %8.4f %6.2f %6.2f\n", "合计", "-", tp, "-", tc, tdef, tcus, tp/tc, tc/tp;
+  printf "判读：Δ周额度 与 5h/4 差值 <30%% 说明该段计数器已结算完；差很大说明还在滞后。\n"
+}' "$WORK/samples" "$WORK/cost"
+
+# 5) 当日会话与监控调用
+if compgen -G "$LOG_DIR/cli-*.log" >/dev/null; then
+  ls "$LOG_DIR" | sed -n 's/^cli-\([0-9]\{8\}\).*/\1/p' | sort | uniq -c |
+    awk '{print $2","$1}' >"$WORK/d_sessions"
+  grep -c "agentScript=true" "$LOG_DIR"/cli-*.log 2>/dev/null |
+    sed 's|.*/cli-||' | awk -F: '{day=substr($1,1,8); if ($2+0>0) c[day]++} END{for (d in c) print d","c[d]}' >"$WORK/d_custom"
+  grep -c "sir_flash_lite" "$LOG_DIR"/cli-*.log 2>/dev/null |
+    sed 's|.*/cli-||' | awk -F: '{day=substr($1,1,8); n[day]+=$2} END{for (d in n) print d","n[d]}' >"$WORK/d_flash"
+  grep -c "severe_internal_risks_agy FINISHED" "$LOG_DIR"/cli-*.log 2>/dev/null |
+    sed 's|.*/cli-||' | awk -F: '{day=substr($1,1,8); n[day]+=$2} END{for (d in n) print d","n[d]}' >"$WORK/d_severe"
+
+  echo
+  echo "== 当日会话/监控（cli-*.log）=="
+  echo "日期          会话   自定义agent     flash行   severe"
+  awk -F, '
+  FNR==NR { sess[$1]=$2; next }
+  FILENAME ~ /d_custom$/ { cus[$1]=$2; next }
+  FILENAME ~ /d_flash$/  { fla[$1]=$2; next }
+  FILENAME ~ /d_severe$/ { sev[$1]=$2; next }
+  END { for (d in sess) printf "%-10s %6d %10d %10d %8d\n", d, sess[d], cus[d], fla[d], sev[d] }
+  ' "$WORK/d_sessions" "$WORK/d_custom" "$WORK/d_flash" "$WORK/d_severe" | sort -k1,1
+fi
+
+cat <<'REF'
+
+== 公开估算对照（都是第三方测算，不一致，仅当量级参考）==
+- Neon/Hydrogen 列表价：1pp ≈ $24（tokenusage.dev，2026-11-25 实测口径）
+- Carbon 每 API 美元多耗 1.5 倍额度；issue #1890 报告人：默认 ≈ $6/pp，自定义 agent ≈ $1.5/pp
+- AI Pro 折算：月 API 价值 ~$520 → 周 ~$121 → ~$1.2/pp；Ultra 5x/20x 按倍率放大
+判读：同一账号、同类工作下，自定义 agent（--agent lean）的 pp/$ 约为默认 agent 的 4 倍，
+      即 $/pp 只有 1/4，说明 4 倍费率仍在生效；两者接近说明降级/换路径有效。
+REF

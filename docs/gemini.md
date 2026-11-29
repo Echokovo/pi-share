@@ -34,9 +34,21 @@ cp -r home/.gemini/config/. ~/.gemini/config/
 
 ## agy 升级后要重跑
 
-- **清空内置 skill**：`~/.gemini/antigravity-cli/builtin/skills/` 整个目录清空（`agy-customizations`、`antigravity_guide` 也删），`/skills` 只剩 `~/.gemini/config/skills/` 里自选的 5 个。自动更新升级后会重新解出全部，届时手动跑一次 `~/.local/bin/agy-prune-builtin` 即可——本机没有定时清理任务。
+- **清空内置 skill**：`~/.gemini/antigravity-cli/builtin/skills/` 整个目录清空（`agy-customizations`、`antigravity_guide` 也删），`/skills` 只剩 `~/.gemini/config/skills/` 里自选的 5 个。自动更新升级后会重新解出全部，届时手动跑一次 `agy-prune-builtin` 即可（脚本在仓库 `home/.local/bin/`，符号链接到 `~/.local/bin/`）——本机没有定时清理任务。
 - **自动更新保持开启**：不要再设 `AGY_CLI_DISABLE_AUTO_UPDATE`；升级本身不需要人工介入。
 - 依据见 `../docs/agy-surface.md` §10；`lean` 与默认 agent 的差异见同文件。
+
+## 额度观测脚本
+
+`home/.local/bin/` 里三个脚本手动调用，不入 PATH 依赖、没有定时任务：
+
+| 脚本 | 作用 |
+|---|---|
+| `agy-prune-builtin` | 清空 `~/.gemini/antigravity-cli/builtin/skills/`（升级会重新解出全部，升级后跑一次） |
+| `agy-usage-sample` | 连读 5 次 `/usage`，记录周额度与 5h 桶的 min/max 到 `~/.local/state/agy-usage/usage.csv` |
+| `agy-usage-report` | 把采样与 `brain/*/transcript*.jsonl` 的每步 token 对齐，按区间/按天输出 Δ周额度、Δ5h/4、API 等值成本与 `pp/$`；费率按 Gemini 4 Neon 列表价估算，只用于横向比较 |
+
+记 min/max 是因为服务端会返回两个相差约 0.93pp（周额度）或 0.6–0.7pp（5h 桶）的副本读数，且两副本会独立漂移；单次读数无法判断真实剩余。判读规则：只有 `Δ周额度` 与 `5h/4` 相差 <30% 时该区间读数才可信。
 
 ## 与 pi 侧的关系
 

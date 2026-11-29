@@ -40,7 +40,7 @@ home/                 # 镜像 home 布局，落位即 cp 到 ~；不要在仓�
 │   ├── web-search.json # web_access 路由与摘要模型配置
 │   ├── AGENTS.md      # 全局工作约定（每次会话默认注入上下文）
 │   └── agents/        # 自定义子代理（Explore / general-purpose / Plan）
-└── .gemini/          # 对应 ~/.gemini/（agy 规则与配置，本机维护，见 docs/gemini.md）
+└── .gemini/          # 可选旁支：Antigravity CLI(agy) 的规则与配置，对应 ~/.gemini/；不用 agy 可整目录删
     ├── GEMINI.md     # 全局规则
     └── config/       # config.json（禁 swarm）、agents/lean.md
 ```

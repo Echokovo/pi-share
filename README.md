@@ -14,7 +14,7 @@
 > ⚙️ **哪些是通用的，哪些只是我的本机偏好？**
 > 通用：扩展清单、子代理/记忆/搜索配置、TUI 降噪与预算策略，换台机器可直接照抄。
 > 本机偏好（按自己的环境改或整段删，不影响其余配置生效）：
-> - `home/.pi/agent/AGENTS.md`：`~/ws` 工作区目录约定、WSL2 + Docker 的 mirrored 网络限制、PaddleOCR-VL 路径、飞书通知格式。
+> - `home/.pi/agent/AGENTS.md`：`~/ws` 工作区目录约定、WSL2 + Docker 的 mirrored 网络限制、PaddleOCR-VL 路径、飞书通知格式、Orca worker 模式（只在被 Orca 当受监督 worker 拉起时生效，不用 Orca 可整节删）。
 > - `home/.pi/agent/settings.json`：`terminal.images: "kitty"`（非 Kitty 终端改成 `"auto"`）、`theme` / `defaultThinkingLevel` / `tokenSpeed` 配色等外观与口味项、`pi-channels` 的飞书 adapter 与 `recipient`。
 
 > 💡 **让 Agent 代劳？** 你可以直接把下面这段话复制并发送给当前正在用的 agent（如 pi、OpenCode、Claude Code 等）：
@@ -25,7 +25,7 @@
 > 要求：
 > 1. 动手前先确认前提：`pi --version` ≥ 1.6.1，`git` 与 `npm` 可用。若 `~/.pi/agent` 下已有旧配置，先备份并展示 diff，不要直接覆盖。
 > 2. 只安装 README 步骤 1 列出的 15 个包，不要自行追加扩展或改动架构。
-> 3. README 顶部的「本机偏好」清单（`~/ws` 工作区约定、WSL2/Docker 网络限制、PaddleOCR-VL、飞书通知、`terminal.images: "kitty"`、外观配色）不是每台机器都需要，逐条问我是否保留，不需要就删掉对应段落。
+> 3. README 顶部的「本机偏好」清单（`~/ws` 工作区约定、WSL2/Docker 网络限制、PaddleOCR-VL、飞书通知、Orca worker 模式、`terminal.images: "kitty"`、外观配色）不是每台机器都需要，逐条问我是否保留，不需要就删掉对应段落。
 > 4. 需要填写密钥（`DEEPSEEK_API_KEY`、`EXA_API_KEY`）、选择模型、修改飞书 `recipient`，或遇到任何分歧时，停下来问我，不要替我决定；密钥只写进你的 shell 配置文件，不要写进仓库。
 > 5. 落位后自检并汇报：`jq empty ~/.pi/agent/*.json` 是否通过；启动 pi 或 `/reload` 后扩展是否加载；`/model` 里能否选到廉价模型（若配了 `enabledModels`，需确认它已在白名单里）；`/context` 显示的窗口是否符合预期。
 > 6. 不要执行 `git commit` / `git push`，也不要改动 `~/.pi/agent` 与当前项目之外的文件。
@@ -89,7 +89,7 @@ cp -r home/.pi/agent/. ~/.pi/agent/
 
 > ⚠️ **落地检查**：
 > - 若已有配置，建议先 `diff` 备份后再覆盖。
-> - `home/.pi/agent/AGENTS.md` 里的 `~/ws` 工作区约定、WSL2/Docker、PaddleOCR-VL、飞书通知属本机偏好，可按自己的环境删改。
+> - `home/.pi/agent/AGENTS.md` 里的 `~/ws` 工作区约定、WSL2/Docker、PaddleOCR-VL、飞书通知、Orca worker 模式属本机偏好，可按自己的环境删改。
 > - 检查 `~/.pi/agent/settings.json`：若使用飞书通知，将 `pi-channels.routes.ops.recipient` 改为你的飞书 chat ID；若暂不需要通知，将 `pi-ask-reminder.enabled` 设为 `false` 即可。
 > - 若终端不是 Kitty，把 `terminal.images` 从 `"kitty"` 改为 `"auto"`，否则行内图片可能不显示。
 
@@ -343,4 +343,4 @@ pi --resume        # 列出来挑一个
 - **行为边界**：三条禁区——密钥/Token/Cookie 不进任何文件、代码、日志或命令参数；不为“测试全绿”删改既有测试断言；不静默回撤他人改动。`git push`/`commit`、`git reset --hard/clean/rebase`、`gh pr/merge/close`、`gh release`、`sudo`、改动任务范围外文件或 Schema、ssh remote 目录，一律先问。
 - **编码与排错**：按「现有能力 → 删旧复用 → 平台与依赖 → 最小改动 → 新抽象」取第一个足够方案；连续三次失败即停并指出可疑假设。
 - **子代理与交付**：主会话保留拆解、决策与最终验收；广度只读检索交给 `Explore`，大输出与边界清晰的实现交给 `general-purpose`。工程交付须附「验证 / 盲区 / 假设 / 副作用」四段自省，纯问答免附。
-- **本机偏好（可整段删）**：`~/ws` 工作区约定、WSL2 + Docker mirrored 网络限制、PaddleOCR-VL、飞书通知格式、压缩记忆 `recall` 约定。
+- **本机偏好（可整段删）**：`~/ws` 工作区约定、WSL2 + Docker mirrored 网络限制、PaddleOCR-VL、飞书通知格式、压缩记忆 `recall` 约定、Orca worker 模式（prompt 带 Task/Dispatch ID 时改用 worker 的提问与回报约定）。

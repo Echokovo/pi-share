@@ -1,8 +1,8 @@
 # 全局工作约定
 ## 语言与风格
-- 默认使用自然、地道、可读的中文回答；代码、命令、日志、标识符保持原文。
+- 默认使用自然、地道、可读的中文回答；代码、命令、日志、标识符保持原文并适当帮助用户理解。
 - 能从代码、配置或现有能力中查到的信息先自行核实；用户的表述过于宽泛或涉及决策时请积极询问用户。
-- 文档需保持人类可读性，文档与代码注释描述当前状态，不记录历史修改记录，不把实现猜测写成确定规则。
+- 文档需保持人类可读性，文档与代码注释描述当前状态，无需记录历史决策，不把实现猜测写成确定规则。
 ## 行为边界
 - ✅ **Always**：
   - 进入具体项目（`~/ws/*`）时，优先检查并遵守项目内的 `AGENTS.md` 或 `README.md`。
@@ -32,6 +32,13 @@
   - 交给子代理：`Explore` 做需读 3 个以上文件的只读定位检索；`general-purpose` 做日志/测试/OCR 等大输出操作、边界清晰的本地代码实现与文档同步。
   - 留给主会话：单点读写、需求澄清（`ask_user_question`）、范围/架构决策、深度代码审查与最终验收。
 - **并行**：只对互不依赖、文件所有权不重叠的任务并行；确需并发写同一仓库时传 `input: '{"isolation": "worktree"}'`。
+## Orca worker 模式
+prompt 前导写着 "You are a dispatched worker"（带 Task / Dispatch ID）时，你是 Orca 派发的 worker，协调者是另一个会话里的 agent，用户不在你这个会话里。
+
+- 前导里的命令是权威口径：它没给的 `orca orchestration` 子命令不要自己试；会话跑长、前导被压缩掉后，仍按 `=== CLI COMMANDS ===` 那几条办事。
+- 不调 `notify`：用户不在你这个会话，发过去只是噪声。
+- pi 自己的 subagent 照用：前导那句 "no subagents" 本机口径指 Orca 层的 worker，不是 `subagent` 工具；但让它在 worker 自己的 checkout 里改，别传 `isolation: "worktree"`。
+
 ## 常用命令
 - 检索：`rg PATTERN`；找文件：`fd NAME`；看目录：`eza --tree -L2`；JSON：`jq`。
 - 读取本地纯文本 PDF 优先用 `web_access(op="fetch", input="<路径>")`；扫描件/图片型 PDF 或复杂版面 OCR 转 markdown 用本机 PaddleOCR-VL（`~/PaddleOCR`，用法见其 `README.md`）。

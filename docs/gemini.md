@@ -9,7 +9,7 @@
 | [`home/.gemini/GEMINI.md`](../home/.gemini/GEMINI.md) | `~/.gemini/GEMINI.md` | 全局规则唯一实体。其余三个候选路径（`~/.gemini/AGENTS.md`、`~/.gemini/config/{AGENTS,GEMINI}.md`）不要同时放文件——agy 按解析路径去重，放两份会被重复注入。 |
 | [`home/.gemini/config/config.json`](../home/.gemini/config/config.json) | `~/.gemini/config/config.json` | 禁用内置 `swarm` 插件。 |
 | [`home/.gemini/config/agents/lean.md`](../home/.gemini/config/agents/lean.md) | `~/.gemini/config/agents/lean.md` | 精简主 agent：仅 frontmatter + 7 个基础工具白名单，无 swarm / workflow / 子代理 / 浏览器等工具；通过 `agy --agent lean` 按需启用，不影响默认 `agy`。 |
-| ——（不入库） | `~/.gemini/config/skills/` | agy 专属 skills（本机 5 个：两个文风、`code-review-and-quality`、`orca-cli`、`orchestration`），由 `orca skills install --agent antigravity` 或 `npx skills add` 装好后手动搬进来。第三方文本不随仓库分发，因此下面的 `cp` 不覆盖此目录；`~/.agents/skills/` 本机留空，免得 pi 也看到这些 description。 |
+| ——（不入库） | `~/.gemini/config/skills/` | agy 专属 skills（例如 `orchestration`、`orca-cli` 及文风类 skill），由 `orca skills install --agent antigravity` 或 `npx skills add` 装好后手动搬进来。第三方文本不随仓库分发，因此下面的 `cp` 不覆盖此目录；若同时使用 pi，可将 `~/.agents/skills/` 仅留通用 skill 或留空，免得 pi 看到 agy 专属 description。 |
 
 ## 上下文精简策略
 
@@ -18,7 +18,7 @@
 1. **工具白名单硬裁剪（`agents/lean.md`）**：仅保留 `read_file`、`write_file`、`edit_file`、`run_command`、`manage_task`、`ask_question`、`search_web` 7 个工具，其余工具定义不进入模型上下文；启动时传 `--agent lean` 生效，并与 `GEMINI.md` 中的「工具边界」软规则配合。
    - 计费备忘：agy 1.5.17 曾对自定义 `--agent` 收取 4× 溢价，该限制已于 2026-11-30 在服务端撤回（issue #1890）。若后续溢价复现，停用 `--agent lean`（或删除 `~/.gemini/config/agents/lean.md`）即可回退默认 agent，由 `GEMINI.md` 软规则兜底。
 2. **禁用冗余插件（`config.json`）**：显式关闭内置 `swarm` 插件，避免相关工具与提示词注入。
-3. **Skills 分家与按需隐藏**：仅在 agy 使用的 skills 放 `~/.gemini/config/skills/`；对只需手动触发的 skill（本机为 `code-review-and-quality` 与 `orca-cli`），在其 `SKILL.md` 的 frontmatter 中加入 `disable-model-invocation: true`，使其从默认注入的 `<skills>` 列表隐藏，需要时通过 `/<skill-name>` 手动调用。
+3. **Skills 分家与按需隐藏**：仅在 agy 使用的 skills 放 `~/.gemini/config/skills/`；对只需手动触发的 skill（例如 `orca-cli`），在其 `SKILL.md` 的 frontmatter 中加入 `disable-model-invocation: true`，使其从默认注入的 `<skills>` 列表隐藏，需要时通过 `/<skill-name>` 手动调用。
 
 ## 部署
 
@@ -33,6 +33,14 @@ cp -r home/.gemini/config/. ~/.gemini/config/   # 覆盖 config.json 与 agents/
 ```bash
 ln -sfn "$PWD/home/.gemini/GEMINI.md" ~/.gemini/GEMINI.md
 ```
+
+### 落地检查
+
+[`home/.gemini/GEMINI.md`](../home/.gemini/GEMINI.md) 末尾「本机环境与约定」包含以下本机偏好，按你的环境修改或整段删除即可：
+
+- `~/ws` 项目目录与 `/tmp/agy/` 临时目录约定。
+- WSL2 Docker 的 `networkingMode=Mirrored` 网络限制（默认改走 `--network host`）。
+- Orca 派发 worker 未指定 agent 时默认 `--agent pi`（不用 Orca 可删）。
 
 ## 选装状态栏：`agy-powerline`
 

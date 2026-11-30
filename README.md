@@ -82,6 +82,7 @@ pi install npm:@ssk_dev/pi-web-access-lean        # 网页检索与摘要工具
 
 ```bash
 mkdir -p ~/.pi/agent
+# 注意：会整文件覆盖已有 settings.json（含 defaultProvider / defaultModel / enabledModels 等），老用户建议先备份或只合并字段
 cp -r home/.pi/agent/. ~/.pi/agent/
 ```
 
@@ -98,8 +99,9 @@ cp -r home/.pi/agent/. ~/.pi/agent/
 - **`home/.pi/agent/AGENTS.md`**：`~/ws` 工作区目录约定、WSL2 + Docker 的 mirrored 网络限制、PaddleOCR-VL 路径、飞书通知格式、Orca worker 模式（只在被 Orca 当受监督 worker 拉起时生效，不用 Orca 可整节删）。
 - **`home/.pi/agent/settings.json`**：
   - `terminal.images`：非 Kitty 终端请从 `"kitty"` 改为 `"auto"`，否则行内图片可能不显示。
-  - `pi-channels.routes.ops.recipient`：使用飞书通知时替换为你的 chat ID；暂不需要通知则把 `pi-ask-reminder.enabled` 设为 `false`。
+  - `pi-channels.routes.ops.recipient`：使用飞书通知时替换为你的 chat ID，并按 `@amaster.ai/pi-channels` 文档单独配置飞书适配器凭据；暂不需要通知则把 `pi-ask-reminder.enabled` 设为 `false`。
   - `theme` / `defaultThinkingLevel` / `tokenSpeed`：外观与口味项，按喜好调整。
+- **`home/.pi/agent/web-search.json`**：`allowRemoteHostedProviders: true` 会将抓取目标 URL 发给 Jina 远端托管服务，访问内网或敏感地址时可设为 `false`；不使用 Exa 时移除 `exaApiKey` 字段即可。
 
 ### 步骤 3：配置环境变量
 
@@ -107,10 +109,15 @@ cp -r home/.pi/agent/. ~/.pi/agent/
 
 ```bash
 export DEEPSEEK_API_KEY="your-deepseek-key"
-export EXA_API_KEY="your-exa-key"  # 若不用 Exa，需从 web-search.json 移除对应提供商
+export EXA_API_KEY="your-exa-key"  # 若不用 Exa，移除 web-search.json 中的 exaApiKey 字段
 ```
 
-配置完毕后，启动 `pi` 或在已有会话中输入 `/reload` 即可生效。需要多会话后台常驻或思维/文风 Skills，见 [§6 选装配置](#6-选装配置按需加装)。
+配置完毕后，按以下三步快速自检：
+1. 校验 JSON 语法：`jq empty ~/.pi/agent/*.json`（无报错即通过）。
+2. 启动 `pi` 或在已有会话中执行 `/reload`，确认 15 个扩展正常加载。
+3. 在 `/model` 中确认廉价模型可用（若配了 `enabledModels` 须已加入白名单），用 `/context` 核对窗口大小是否符合预期。
+
+需要多会话后台常驻或思维/文风 Skills，见 [§6 选装配置](#6-选装配置按需加装)。
 
 ---
 
@@ -189,16 +196,19 @@ export EXA_API_KEY="your-exa-key"  # 若不用 Exa，需从 web-search.json 移�
 
 ```json
 "treeFilterMode": "no-tools",
+"hideThinkingBlock": true,
 "collapseChangelog": true,
 "quietStartup": "header",
+"cacheWarming": "idle",
 "notices": { "cacheMisses": true, "cacheWarming": true, "compactionCosts": true, "reasoningDrops": true },
 "tuiMode": "fullscreen",
-"fullscreenExitOutput": "resume-hint"
+"fullscreenExitOutput": "resume-hint",
+"fullscreenScrollbar": "always"
 ```
 
-- **`"treeFilterMode": "no-tools"`**：体感最明显的降噪项。工具执行详情不展开渲染进交互树（临时看全部可在 `/tree` 里按 `ctrl+a`，`ctrl+o` 循环过滤模式）。
-- **`"notices.cacheMisses": true`**：刻意开启。提示词缓存未命中时即时感知，便于定位 Prompt 破坏性变更；同组还管理缓存预热、压缩花费与推理块丢失提示（Pi 1.6.1 起由旧的 `showCacheMissNotices` 拆分而来，旧键自动迁移）。
-- **`"fullscreenExitOutput": "resume-hint"`**：全屏退出时打印一键恢复会话命令，防止上下文丢失。
+- **`"treeFilterMode": "no-tools"` & `"hideThinkingBlock": true`**：体感最明显的降噪项。工具执行详情不展开渲染进交互树（临时看全部可在 `/tree` 里按 `ctrl+a`，`ctrl+o` 循环过滤模式），同时默认折叠推理思考块。
+- **`"notices.cacheMisses": true` & `"cacheWarming": "idle"`**：刻意开启缓存监控并在会话空闲时自动预热提示词缓存，减少重新计费；同组还管理缓存预热、压缩花费与推理块丢失提示（Pi 1.6.1 起由旧的 `showCacheMissNotices` 拆分而来，旧键自动迁移）。
+- **`"fullscreenExitOutput": "resume-hint"` & `"fullscreenScrollbar": "always"`**：全屏退出时打印一键恢复会话命令，防止上下文丢失；滚动条常驻显示以便感知历史位置。
 - **三个视图补位扩展**（管“历史怎么折叠/展示”，与 `treeFilterMode` 互不替代）：
   - `pi-nano-context`：编辑器下方紧凑分段上下文条，替换默认上下文计。
   - `pi-context-view`：可视化 base prompt、工具定义与扩展注入的上下文占用。
@@ -242,7 +252,7 @@ export EXA_API_KEY="your-exa-key"  # 若不用 Exa，需从 web-search.json 移�
 }
 ```
 
-- **纯单向输出（`eventMode: "off"`）**：仅向外推送长任务完成、挂起提问通知；不接收入站消息，杜绝终端被外部消息劫持。
+- **纯单向输出（`eventMode: "off"`）**：仅向外推送长任务完成、挂起提问通知；不接收入站消息，杜绝终端被外部消息劫持。飞书适配器本身的应用凭据不写入 `settings.json`，需另按 `@amaster.ai/pi-channels` 文档配置。
 - **超时防死锁**：若交互提问（`ask_user_question`）挂起 3 分钟且终端没有按键，自动向移动端推送催促消息；等待期间有按键则顺延到 6 分钟（`afterActivityMs` 默认 `2 × afterMs`），把 `resetOnActivity` 设为 `false` 可回到纯计时。
 
 ---
@@ -298,6 +308,7 @@ npx skills add Neeeophytee/agent-stylebooks -g -s microsoft-writing-style
 ```
 
 - 只用 agy（Antigravity CLI）的话，`grill-me` / `grill-with-docs` / `grilling` / `domain-modeling` 这四个可以不装：agy 自带内建斜杠命令 `/grill-me`（一次一问、先查代码库），且与同名 skill 冲突时内建优先。
+- 同时使用 pi 与 agy 时，若想避免 agy 专属 skill（如 `orchestration`、`orca-cli`）暴露给 pi，可参考 [`docs/gemini.md`](docs/gemini.md) 做目录分家。
 - **常用命令**：`npx skills ls -g` 查看列表，`npx skills update -g` 同步上游更新；日常按需自动触发，也可通过 `/skill:<name>` 强制载入。
 
 ### 6.2 多会话运行时：Orca

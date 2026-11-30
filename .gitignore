@@ -1,9 +1,5 @@
 # 本机发布口径待办，不对外发布（只匹配仓库根，勿影响 home/.pi/agent/AGENTS.md）
 /AGENTS.md
 
-# agy 实测文档暂不入库（见 docs/gemini.md）；将来要入库用 git add -f
-/docs/agy-surface.md
-/docs/agy-ecosystem.md
-
 # Orca 客户端在仓库里建的元数据目录
 /.orca/

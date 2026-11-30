@@ -40,7 +40,7 @@ home/                  # 镜像 home 布局，落位即 cp 到 ~；不要在仓�
 │   └── agents/        # 自定义子代理（Explore / general-purpose / Plan）
 └── .gemini/           # 可选旁支：agy 规则与配置，对应 ~/.gemini/；不用可整目录删（详见 docs/gemini.md）
     ├── GEMINI.md      # 全局规则
-    └── config/        # config.json（禁 swarm）
+    └── config/        # config.json（禁 swarm）、agents/lean.md
 ```
 
 ---

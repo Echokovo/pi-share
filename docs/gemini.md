@@ -8,22 +8,39 @@
 |---|---|---|
 | [`home/.gemini/GEMINI.md`](../home/.gemini/GEMINI.md) | `~/.gemini/GEMINI.md` | 全局规则唯一实体。其余三个候选路径（`~/.gemini/AGENTS.md`、`~/.gemini/config/{AGENTS,GEMINI}.md`）不要同时放文件——agy 按解析路径去重，放两份会被重复注入。 |
 | [`home/.gemini/config/config.json`](../home/.gemini/config/config.json) | `~/.gemini/config/config.json` | 禁用内置 `swarm` 插件。 |
+| [`home/.gemini/config/agents/lean.md`](../home/.gemini/config/agents/lean.md) | `~/.gemini/config/agents/lean.md` | 精简主 agent：仅 frontmatter + 7 个基础工具白名单，无 swarm / workflow / 子代理 / 浏览器等工具；通过 `agy --agent lean` 按需启用，不影响默认 `agy`。 |
 | ——（不入库） | `~/.gemini/config/skills/` | agy 专属 skills（本机 5 个：两个文风、`code-review-and-quality`、`orca-cli`、`orchestration`），由 `orca skills install --agent antigravity` 或 `npx skills add` 装好后手动搬进来。第三方文本不随仓库分发，因此下面的 `cp` 不覆盖此目录；`~/.agents/skills/` 本机留空，免得 pi 也看到这些 description。 |
 
-**不保留自定义 agent**：Google 订阅下使用自定义 agent 按 4× 倍率计费，原先的 `lean`（仅 frontmatter + 工具白名单，不再入仓）已连同 `~/.gemini/config/agents/` 一并删除；收窄工具面改由 `GEMINI.md` 的「工具边界」规则承担（实测默认 agent 下能压住子代理与 workflow 调用）。
+## 上下文精简策略
+
+为了让 agy 默认上下文尽量干净，本配置组合使用了三层精简手段：
+
+1. **工具白名单硬裁剪（`agents/lean.md`）**：仅保留 `read_file`、`write_file`、`edit_file`、`run_command`、`manage_task`、`ask_question`、`search_web` 7 个工具，其余工具定义不进入模型上下文；启动时传 `--agent lean` 生效，并与 `GEMINI.md` 中的「工具边界」软规则配合。
+   - 计费备忘：agy 1.5.17 曾对自定义 `--agent` 收取 4× 溢价，该限制已于 2026-11-30 在服务端撤回（issue #1890）。若后续溢价复现，停用 `--agent lean`（或删除 `~/.gemini/config/agents/lean.md`）即可回退默认 agent，由 `GEMINI.md` 软规则兜底。
+2. **禁用冗余插件（`config.json`）**：显式关闭内置 `swarm` 插件，避免相关工具与提示词注入。
+3. **Skills 分家与按需隐藏**：仅在 agy 使用的 skills 放 `~/.gemini/config/skills/`；对只需手动触发的 skill（本机为 `code-review-and-quality` 与 `orca-cli`），在其 `SKILL.md` 的 frontmatter 中加入 `disable-model-invocation: true`，使其从默认注入的 `<skills>` 列表隐藏，需要时通过 `/<skill-name>` 手动调用。
 
 ## 部署
 
 ```bash
 mkdir -p ~/.gemini/config
 cp home/.gemini/GEMINI.md ~/.gemini/GEMINI.md
-cp -r home/.gemini/config/. ~/.gemini/config/   # 只覆盖 config.json，不含 skills/
+cp -r home/.gemini/config/. ~/.gemini/config/   # 覆盖 config.json 与 agents/lean.md，不含 skills/
 ```
 
 若希望后续修改仓库规则即时生效，可将 `GEMINI.md` 改为符号链接（代价：仓库移动或删除后会静默断链）：
 
 ```bash
 ln -sfn "$PWD/home/.gemini/GEMINI.md" ~/.gemini/GEMINI.md
+```
+
+## 选装状态栏：`agy-powerline`
+
+使用 [`agy-powerline`](https://github.com/wassim-azi/agy-powerline) 为 agy 提供状态栏，实时显示当前模型、上下文窗口占用、配额与重置倒计时、token/缓存命中及 Git 状态（需 Node.js 20+）：
+
+```bash
+npx agy-powerline init       # 交互式初始化（会自动备份并更新 agy 设置）
+npx agy-powerline configure  # 后续随时打开 TUI 调整主题与显示项
 ```
 
 ## 与 pi 侧的边界

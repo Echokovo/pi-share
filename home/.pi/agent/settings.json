@@ -18,7 +18,8 @@
     "npm:pi-context-view",
     "npm:@luan.sh/pi-collapse-transcript",
     "npm:pi-invisible-continue",
-    "git:github.com/Echokovo/pi-hide-hf"
+    "git:github.com/Echokovo/pi-hide-hf",
+    "npm:@juicesharp/rpiv-btw"
   ],
   "extensions": [
     "-builtin:llama.cpp",

@@ -1,6 +1,6 @@
 # 我的 pi 配置
 
-基于 **Pi 1.6.1+** 的个人主力 harness：包含 15 个精选扩展、一套子代理与观测记忆配置、一份全局工作约定，以及一层可选的多会话运行时（Orca）。不含私有地址与密钥，**照抄能跑，每一处都写清了取舍逻辑。**
+基于 **Pi 1.6.1+** 的个人主力 harness：包含 16 个精选扩展、一套子代理与观测记忆配置、一份全局工作约定，以及一层可选的多会话运行时（Orca）。不含私有地址与密钥，**照抄能跑，每一处都写清了取舍逻辑。**
 
 <details>
 <summary>💡 <strong>让 Agent 代劳？</strong>点击展开一键安装提示词（复制发给 pi / OpenCode / Claude Code 即可）</summary>
@@ -10,7 +10,7 @@
 
 要求：
 1. 动手前先确认前提：`pi --version` ≥ 1.6.1，`git` 与 `npm` 可用。若 `~/.pi/agent` 下已有旧配置，先备份并展示 diff，不要直接覆盖。
-2. 只安装 README 步骤 1 列出的 15 个包，不要自行追加扩展或改动架构。
+2. 只安装 README 步骤 1 列出的 16 个包，不要自行追加扩展或改动架构。
 3. 步骤 2「落地检查」中列出的本机偏好清单（`~/ws` 工作区约定、WSL2/Docker 网络限制、PaddleOCR-VL、飞书通知、Orca worker 模式、`terminal.images: "kitty"`、外观配色）不是每台机器都需要，逐条问我是否保留，不需要就删掉对应段落。
 4. 需要填写密钥（`DEEPSEEK_API_KEY`、`EXA_API_KEY`）、选择模型、修改飞书 `recipient`，或遇到任何分歧时，停下来问我，不要替我决定；密钥只写进你的 shell 配置文件，不要写进仓库。
 5. 落位后自检并汇报：`jq empty ~/.pi/agent/*.json` 是否通过；启动 pi 或 `/reload` 后扩展是否加载；`/model` 里能否选到廉价模型（若配了 `enabledModels`，需确认它已在白名单里）；`/context` 显示的窗口是否符合预期。
@@ -49,7 +49,7 @@ home/                  # 镜像 home 布局，落位即 cp 到 ~；不要在仓�
 
 ### 步骤 1：安装扩展
 
-确保环境中 `git` 与 `npm` 可用，运行以下命令（与 `home/.pi/agent/settings.json` 的 15 个包完全对齐）：
+确保环境中 `git` 与 `npm` 可用，运行以下命令（与 `home/.pi/agent/settings.json` 的 16 个包完全对齐）：
 
 ```bash
 # 核心记忆与文档裁剪
@@ -60,6 +60,7 @@ pi install npm:pi-observational-memory            # 长期观测记忆（观察 
 pi install npm:pi-nano-context                    # 编辑器下方紧凑分段上下文条
 pi install npm:pi-context-view                    # 可视化 Prompt / 工具定义 / 扩展占用
 pi install npm:@luan.sh/pi-collapse-transcript    # 将工具活动折叠为可展开分组
+pi install npm:@juicesharp/rpiv-btw               # /btw 旁问浮层：一次性侧问，不进 transcript
 
 # 交互、通知与运维
 pi install npm:@amaster.ai/pi-channels            # 单向消息推送通道（飞书等）
@@ -114,7 +115,7 @@ export EXA_API_KEY="your-exa-key"  # 若不用 Exa，移除 web-search.json 中�
 
 配置完毕后，按以下三步快速自检：
 1. 校验 JSON 语法：`jq empty ~/.pi/agent/*.json`（无报错即通过）。
-2. 启动 `pi` 或在已有会话中执行 `/reload`，确认 15 个扩展正常加载。
+2. 启动 `pi` 或在已有会话中执行 `/reload`，确认 16 个扩展正常加载。
 3. 在 `/model` 中确认廉价模型可用（若配了 `enabledModels` 须已加入白名单），用 `/context` 核对窗口大小是否符合预期。
 
 需要多会话后台常驻或思维/文风 Skills，见 [§6 选装配置](#6-选装配置按需加装)。

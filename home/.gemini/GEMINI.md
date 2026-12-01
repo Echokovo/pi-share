@@ -20,5 +20,6 @@
 
 - **目录**：项目放 `~/ws/<name>/`（根目录须有 `README.md`），第三方只读参考放 `~/ws/repos/<repo>/`（不提交）；临时文件一律进 `/tmp/agy/` 并用完即删，家目录直下不留脏文件。
 - **WSL2 Docker**：本机固定 `networkingMode=Mirrored`，Docker bridge 出站不通，无需探测，直接用 `--network host` / `network_mode: host`。
+- **终端沙箱**：Auto 模式下 `.git` 为只读挂载，外网及 `~/.gemini` 等敏感目录被遮蔽。只读操作（`git status`/`diff`/`log`、本地测试等）留在沙箱内执行；已获确认的 `.git` 写操作（`git add`/`commit`/`push` 等）及确需联网或访问被遮蔽路径的命令，直接带 `BypassSandbox: true` 执行，无需先在沙箱内试错。
 - **Orca**：派发 Orca worker 且未指定 agent 时，默认使用 `--agent pi`。
 - **Git**：提交信息用 `英文动词: ...`（如 `Fix: 修复超时重试`），一次提交只做一件事。

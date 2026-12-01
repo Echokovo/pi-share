@@ -16,7 +16,8 @@
 为了让 agy 默认上下文尽量干净，本配置组合使用了三层精简手段：
 
 1. **工具白名单硬裁剪（`agents/lean.md`）**：仅保留 `read_file`、`write_file`、`edit_file`、`run_command`、`manage_task`、`ask_question`、`search_web` 7 个工具，其余工具定义不进入模型上下文；启动时传 `--agent lean` 生效，并与 `GEMINI.md` 中的「工具边界」软规则配合。
-   - 计费备忘：agy 1.5.17 曾对自定义 `--agent` 收取 4× 溢价，该限制已于 2026-11-30 在服务端撤回（issue #1890）。若后续溢价复现，停用 `--agent lean`（或删除 `~/.gemini/config/agents/lean.md`）即可回退默认 agent，由 `GEMINI.md` 软规则兜底。
+   - **内置 skills 零注入**：agy 的内置 skills（`~/.gemini/antigravity-cli/builtin/skills/`）由 agent 配置按名挂载，并非扫描目录自动加载。`lean` 未挂载任何内置 skill，因此日常使用 `--agent lean` 时无需关闭 `agy` 自动更新，也不必在升级后手动清理 `builtin/skills/`（仅在回退默认 `agy` 时才会出现内置 skills）。
+   - **计费备忘**：agy 1.5.17 曾对自定义 `--agent` 收取 4× 溢价，该限制已于 2026-11-30 在服务端撤回（issue #1890）。若后续溢价复现，停用 `--agent lean`（或删除 `~/.gemini/config/agents/lean.md`）即可回退默认 agent，由 `GEMINI.md` 软规则兜底。
 2. **禁用冗余插件（`config.json`）**：显式关闭内置 `swarm` 插件，避免相关工具与提示词注入。
 3. **Skills 分家与按需隐藏**：仅在 agy 使用的 skills 放 `~/.gemini/config/skills/`；对只需手动触发的 skill（例如 `orca-cli`），在其 `SKILL.md` 的 frontmatter 中加入 `disable-model-invocation: true`，使其从默认注入的 `<skills>` 列表隐藏，需要时通过 `/<skill-name>` 手动调用。
 

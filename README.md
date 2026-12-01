@@ -272,7 +272,7 @@ export EXA_API_KEY="your-exa-key"  # 若不用 Exa，移除 web-search.json 中�
    - `enabled: false`。核心规划强保留在主会话中由主模型完成，杜绝多代理自由发散。
 
 **系统级并发隔离（`subagents.json`）**：
-- `"worktreeIsolation": true`：每个子代理独立分配 Git worktree，多任务并行修改互不干扰。
+- `"worktreeIsolation": true`：允许按需启用 Git worktree 隔离（调用时传 `isolation: "worktree"` 或在子代理 frontmatter 中声明，默认仍在当前工作树运行），便于多任务并发修改互不干扰。
 - `"maxSubagentDepth": 1` & `"fallbackSubagent": "none"`：禁止代理嵌套调用与隐式回退。
 
 ---
@@ -284,7 +284,7 @@ export EXA_API_KEY="your-exa-key"  # 若不用 Exa，移除 web-search.json 中�
 - **三条硬红线**：密钥/Token/Cookie 不进文件、代码、日志或命令参数；不为“测试全绿”删改既有断言；不静默回撤他人改动。
 - **高风险操作先确认**：`git push` / `commit`、`git reset --hard/clean/rebase`、`gh pr/merge/close/release`、`sudo`、改动任务范围外文件或 Schema、ssh 远程目录变更，一律先问。
 - **编码与排错**：按「现有能力 → 删旧复用 → 平台与依赖 → 最小改动 → 新抽象」取第一个足够方案；连续三次失败即停，转而指出可疑假设。
-- **子代理与交付**：主会话保留拆解、决策与最终验收；广度只读检索给 `Explore`，边界清晰的实现给 `general-purpose`。工程交付附「验证 / 盲区 / 假设 / 副作用」四段自省，纯问答免附。
+- **子代理与交付**：主会话保留拆解、决策与最终验收；广度只读检索给 `Explore`，边界清晰的实现给 `general-purpose`。工程交付按需附「验证 / 盲区 / 假设 / 副作用」自省（无实质内容不硬凑），纯问答与讨论免附。
 - **本机偏好**：见步骤 2 的[落地检查](#落地检查)，不用可整段删。
 
 ---

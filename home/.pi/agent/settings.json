@@ -19,7 +19,7 @@
     "npm:@luan.sh/pi-collapse-transcript",
     "npm:pi-invisible-continue",
     "git:github.com/Echokovo/pi-hide-hf",
-    "npm:@juicesharp/rpiv-btw"
+    "npm:@narumitw/pi-btw"
   ],
   "extensions": [
     "-builtin:llama.cpp",

@@ -60,7 +60,7 @@ pi install npm:pi-observational-memory            # 长期观测记忆（观察 
 pi install npm:pi-nano-context                    # 编辑器下方紧凑分段上下文条
 pi install npm:pi-context-view                    # 可视化 Prompt / 工具定义 / 扩展占用
 pi install npm:@luan.sh/pi-collapse-transcript    # 将工具活动折叠为可展开分组
-pi install npm:@juicesharp/rpiv-btw               # /btw 旁问浮层：一次性侧问，不进 transcript
+pi install npm:@narumitw/pi-btw                   # /btw 侧问线程：独立面板，不进主上下文
 
 # 交互、通知与运维
 pi install npm:@amaster.ai/pi-channels            # 单向消息推送通道（飞书等）

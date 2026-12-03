@@ -1,5 +1,7 @@
 # agy（Antigravity CLI）侧配置
 
+> ← 返回主文档：[README.md](../README.md)
+
 `home/.gemini/` 镜像 `~/.gemini/`，是本仓库的**可选旁支**——与 `home/.pi/agent/` 同仓维护，但规则包含部分本机环境偏好（如工作区目录、WSL2 Docker 网络约定）。不使用 agy 的读者可以直接忽略或整目录删除。
 
 ## 文件与落位
@@ -22,6 +24,8 @@
 3. **Skills 分家与按需隐藏**：仅在 agy 使用的 skills 放 `~/.gemini/config/skills/`；对只需手动触发的 skill（例如 `orca-cli`），在其 `SKILL.md` 的 frontmatter 中加入 `disable-model-invocation: true`，使其从默认注入的 `<skills>` 列表隐藏，需要时通过 `/<skill-name>` 手动调用。
 
 ## 部署
+
+在仓库根目录执行（未克隆可先 `git clone https://github.com/Echokovo/pi-share.git && cd pi-share`）：
 
 ```bash
 mkdir -p ~/.gemini/config
@@ -55,6 +59,6 @@ npx agy-powerline configure  # 后续随时打开 TUI 调整主题与显示项
 ## 与 pi 侧的边界
 
 - **共用部分**：各项目根目录的 `AGENTS.md`。`~/.agents/skills/` 是 pi 等多 harness 读的通用 skills 目录，agy 也认，但本机按下方分家留空。
-- **skills 分家**：agy 专属 skill 放 `~/.gemini/config/skills/`（上表最后一行），pi 侧只读 `~/.agents/skills/`，两边互不污染。
+- **skills 分家**：agy 专属 skill 放 `~/.gemini/config/skills/`（上表最后一行），pi 侧只读 `~/.agents/skills/`，避免 agy 专属 skill 污染 pi 上下文（若要彻底双向隔离，保持 `~/.agents/skills/` 留空即可）。
 - **各自独立**：`~/.pi/agent/` 里的扩展、模型覆盖、子代理与观测记忆不往 agy 搬；agy 侧也不接 pi 的自建端点。
 - **不入库的运行时文件**：`~/.gemini/antigravity-cli/`（二进制与运行状态）、`~/.gemini/config/mcp_config.json`，以及由 Orca 客户端自动投放维护的 `~/.gemini/config/hooks.json`。

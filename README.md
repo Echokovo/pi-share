@@ -1,6 +1,6 @@
 # 我的 pi 配置
 
-基于 **Pi 1.6.1+** 的个人主力 harness：包含 16 个精选扩展、一套子代理与观测记忆配置、一份全局工作约定，以及一层可选的多会话运行时（Orca）。不含私有地址与密钥，**照抄能跑，每一处都写清了取舍逻辑。**
+基于 **Pi 1.6.1+** 的个人主力 harness：包含一套精选扩展、一套子代理与观测记忆配置、一份全局工作约定，以及一层可选的多会话运行时（Orca）。不含私有地址与密钥，**照抄能跑，每一处都写清了取舍逻辑。**
 
 <details>
 <summary>💡 <strong>让 Agent 代劳？</strong>点击展开一键安装提示词（复制发给 pi / OpenCode / Claude Code 即可）</summary>
@@ -10,8 +10,8 @@
 
 要求：
 1. 动手前先确认前提：`pi --version` ≥ 1.6.1，`git` 与 `npm` 可用。若 `~/.pi/agent` 下已有旧配置，先备份并展示 diff，不要直接覆盖。
-2. 只安装 README 步骤 1 列出的 16 个包，不要自行追加扩展或改动架构。
-3. 步骤 2「落地检查」中列出的本机偏好清单（`~/ws` 工作区约定、WSL2/Docker 网络限制、PaddleOCR-VL、飞书通知、Orca worker 模式、`terminal.images: "kitty"`、外观配色）不是每台机器都需要，逐条问我是否保留，不需要就删掉对应段落。
+2. 只安装 README 步骤 1 列出的扩展包，不要自行追加扩展或改动架构。
+3. 步骤 2「落地检查」中列出的本机偏好清单（`~/ws` 工作区约定、`gh`/`docker` 等本机工具与登录状态、WSL2/Docker 网络限制、PaddleOCR-VL、飞书通知、Orca worker 模式、`terminal.images: "kitty"`、外观配色）不是每台机器都需要，逐条问我是否保留，不需要就删掉对应段落。
 4. 需要填写密钥（`DEEPSEEK_API_KEY`、`EXA_API_KEY`）、选择模型、修改飞书 `recipient`，或遇到任何分歧时，停下来问我，不要替我决定；密钥只写进你的 shell 配置文件，不要写进仓库。
 5. 落位后自检并汇报：`jq empty ~/.pi/agent/*.json` 是否通过；启动 pi 或 `/reload` 后扩展是否加载；`/model` 里能否选到廉价模型（若配了 `enabledModels`，需确认它已在白名单里）；`/context` 显示的窗口是否符合预期。
 6. 不要执行 `git commit` / `git push`，也不要改动 `~/.pi/agent` 与当前项目之外的文件。
@@ -82,6 +82,7 @@ pi install npm:@ssk_dev/pi-web-access-lean        # 网页检索与摘要工具
 将 `home/.pi/agent/` 同步到 `~/.pi/agent/`（若已有旧配置，建议先备份并 `diff`）：
 
 ```bash
+git clone https://github.com/Echokovo/pi-share.git && cd pi-share
 mkdir -p ~/.pi/agent
 # 注意：会整文件覆盖已有 settings.json（含 defaultProvider / defaultModel / enabledModels 等），老用户建议先备份或只合并字段
 cp -r home/.pi/agent/. ~/.pi/agent/
@@ -100,7 +101,7 @@ cp -r home/.pi/agent/. ~/.pi/agent/
 - **`home/.pi/agent/AGENTS.md`**：`~/ws` 工作区目录约定、`gh`/`docker` 等本机工具与登录状态、WSL2 + Docker 的 mirrored 网络限制、PaddleOCR-VL 路径、飞书通知格式、Orca worker 模式（只在被 Orca 当受监督 worker 拉起时生效，不用 Orca 可整节删）。
 - **`home/.pi/agent/settings.json`**：
   - `terminal.images`：非 Kitty 终端请从 `"kitty"` 改为 `"auto"`，否则行内图片可能不显示。
-  - `pi-channels.routes.ops.recipient`：使用飞书通知时替换为你的 chat ID，并按 `@amaster.ai/pi-channels` 文档单独配置飞书适配器凭据；暂不需要通知则把 `pi-ask-reminder.enabled` 设为 `false`。
+  - `pi-channels.routes.ops.recipient`：使用飞书通知时替换为你的 chat ID，并按 `@amaster.ai/pi-channels` 文档单独配置飞书适配器凭据；暂不需要通知时务必把 `pi-ask-reminder.enabled` 设为 `false`，避免默认占位配置在超时提醒时报错。
   - `theme` / `defaultThinkingLevel` / `tokenSpeed`：外观与口味项，按喜好调整。
 - **`home/.pi/agent/web-search.json`**：`allowRemoteHostedProviders: true` 会将抓取目标 URL 发给 Jina 远端托管服务，访问内网或敏感地址时可设为 `false`；不使用 Exa 时移除 `exaApiKey` 字段即可。
 
@@ -115,8 +116,8 @@ export EXA_API_KEY="your-exa-key"  # 若不用 Exa，移除 web-search.json 中�
 
 配置完毕后，按以下三步快速自检：
 1. 校验 JSON 语法：`jq empty ~/.pi/agent/*.json`（无报错即通过）。
-2. 启动 `pi` 或在已有会话中执行 `/reload`，确认 16 个扩展正常加载。
-3. 在 `/model` 中确认廉价模型可用（若配了 `enabledModels` 须已加入白名单），用 `/context` 核对窗口大小是否符合预期。
+2. 启动 `pi` 或在已有会话中执行 `/reload`，确认清单中的扩展正常加载。
+3. 在 `/model` 中确认廉价模型可用（若配了 `enabledModels` 须已加入白名单），用 `/context` 核对窗口大小是否符合预期（如需启用 500k 窗口截断，另按 [§2.2](#22-上下文预算故意将声明窗口砍半) 配置 `models.json`）。
 
 需要多会话后台常驻或思维/文风 Skills，见 [§6 选装配置](#6-选装配置按需加装)。
 
@@ -211,7 +212,7 @@ export EXA_API_KEY="your-exa-key"  # 若不用 Exa，移除 web-search.json 中�
 - **`"notices.cacheMisses": true` & `"cacheWarming": "idle"`**：刻意开启缓存监控并在会话空闲时自动预热提示词缓存，减少重新计费；同组还管理缓存预热、压缩花费与推理块丢失提示（Pi 1.6.1 起由旧的 `showCacheMissNotices` 拆分而来，旧键自动迁移）。
 - **`"fullscreenExitOutput": "resume-hint"` & `"fullscreenScrollbar": "always"`**：全屏退出时打印一键恢复会话命令，防止上下文丢失；滚动条常驻显示以便感知历史位置。
 - **三个视图补位扩展**（管“历史怎么折叠/展示”，与 `treeFilterMode` 互不替代）：
-  - `pi-nano-context`：编辑器下方紧凑分段上下文条，替换默认上下文计。
+  - `pi-nano-context`：编辑器下方紧凑分段上下文条，替换默认上下文计数。
   - `pi-context-view`：可视化 base prompt、工具定义与扩展注入的上下文占用。
   - `@luan.sh/pi-collapse-transcript`：把连续的工具活动折叠成可展开分组。
 
@@ -231,7 +232,7 @@ export EXA_API_KEY="your-exa-key"  # 若不用 Exa，移除 web-search.json 中�
 ```
 
 - 25k token 触发一次即时观察，50k token 触发阶段反思。
-- 达到上下文截断阈值（约 200k）触发压缩，压缩后依然保留约 10k token 的高价值观察池。
+- 达到上下文截断阈值（按 [§2.2](#22-上下文预算故意将声明窗口砍半) 的 500k 窗口计，约 200k）触发压缩，压缩后依然保留约 10k token 的高价值观察池。
 - `model` 显式绑定低成本 Flash 模型（见 [§2.1](#21-便宜模型分流后台调用杜绝烧钱)），杜绝后台提炼蚕食主预算。
 - `debugLog: true` 会在 `~/.pi/agent/observational-memory/debug/` 保留跟踪日志，便于诊断压缩质量；介意磁盘占用可设为 `false`。
 
@@ -267,7 +268,8 @@ export EXA_API_KEY="your-exa-key"  # 若不用 Exa，移除 web-search.json 中�
    - `exclude_extensions` 剔除 ssh、ask、记忆系统等无关扩展，压缩单次启动体积。
    - `prompt_mode: replace`，彻底替换为独立分析器。
 2. **`general-purpose.md`（通用子代理）**
-   - `prompt_mode: append`，保留主逻辑并叠加执行约束，严禁执行 `copy/move` 等破坏性整理。
+   - `prompt_mode: append`，保留主逻辑并叠加 worker 约束：屏蔽全局 `AGENTS.md` 中面向主会话的分工调度、交付自省与飞书通知要求，直接向主会话返回精炼结论。
+   - 通过 `disallowed_tools` 禁止 `subagent`、`notify` 及 `copy`/`move` 等破坏性整理工具。
 3. **`Plan.md`**
    - `enabled: false`。核心规划强保留在主会话中由主模型完成，杜绝多代理自由发散。
 
@@ -361,7 +363,7 @@ Windows 客户端：装 `orca-windows-setup.exe` → Settings → Remote Orca Se
 
 四个使用要点：
 - **两端版本必须一致**，否则客户端报 `incompatible protocol version`。
-- **绑定地址即允许配对的来源**：`--bind 0.0.0.0` 用于手机直连局域网；只想本机用时改 `127.0.0.1` 并重启。
+- **绑定地址即允许配对的来源**：`--bind 0.0.0.0` 用于手机或另一台机器经局域网 / tailnet 接入；只想本机用时改 `127.0.0.1` 并重启。
 - **agent 状态由 Orca 托管**：客户端会往 `~/.pi/agent/extensions/` 投放三个 `@orca-managed-pi-extension` 文件（`orca-agent-status.ts`、`orca-prefill.ts`、`orca-titlebar-spinner.ts`），随客户端版本更新，无需手装也不要提交进仓库。
 - **用 agent 下拉框启动 agent，不要手敲 `pi`**：手敲的 tab 不会被识别为 agent tab，没有状态点，也不进 Needs You 计数与 Agents feed。
 

@@ -97,7 +97,7 @@ cp -r home/.pi/agent/. ~/.pi/agent/
 
 以下几项属于我的**本机偏好**，按你的环境修改或整段删除，不影响其余配置生效：
 
-- **`home/.pi/agent/AGENTS.md`**：`~/ws` 工作区目录约定、WSL2 + Docker 的 mirrored 网络限制、PaddleOCR-VL 路径、飞书通知格式、Orca worker 模式（只在被 Orca 当受监督 worker 拉起时生效，不用 Orca 可整节删）。
+- **`home/.pi/agent/AGENTS.md`**：`~/ws` 工作区目录约定、`gh`/`docker` 等本机工具与登录状态、WSL2 + Docker 的 mirrored 网络限制、PaddleOCR-VL 路径、飞书通知格式、Orca worker 模式（只在被 Orca 当受监督 worker 拉起时生效，不用 Orca 可整节删）。
 - **`home/.pi/agent/settings.json`**：
   - `terminal.images`：非 Kitty 终端请从 `"kitty"` 改为 `"auto"`，否则行内图片可能不显示。
   - `pi-channels.routes.ops.recipient`：使用飞书通知时替换为你的 chat ID，并按 `@amaster.ai/pi-channels` 文档单独配置飞书适配器凭据；暂不需要通知则把 `pi-ask-reminder.enabled` 设为 `false`。

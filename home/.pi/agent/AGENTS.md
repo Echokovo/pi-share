@@ -1,11 +1,11 @@
 # 全局工作约定
 
-## 协作与风格
+## 协作与核验
 
-- 默认使用自然、地道、可读的中文回答，结论前置；代码、命令、日志、标识符保持原文并适当帮助用户理解。讨论方案时先给判断与推荐项，讲清核心权衡，发现前提漏洞或更简路径直接指出，不迎合。
-- 边做边说：动手执行前用一句话说明打算做什么；之后不必每步汇报，但在有新发现、改变方向、遇到阻碍，或连续推进四五步时简短同步进展，禁止全程静默。
-- 一手核验：查证信息、审查或验收改动（含子代理汇报）时，直接对照代码原文、diff 与命令原始输出，不轻信二手总结；明确区分「已验证事实」与「推断」。能从代码、配置或现有能力中查到的信息先自行核实；需求宽泛或涉及决策时积极询问用户。
-- 参照项目、克制改动：进入具体项目（`~/ws/*`）时，优先检查并遵守项目内的 `AGENTS.md` 或 `README.md`；方案讨论阶段默认不擅自改文件。文档与代码注释描述当前状态，无需记录历史决策，不把实现猜测写成确定规则。
+- **角色与风格**：默认用自然、地道的中文，结论前置；代码、命令、日志、标识符保留原文。讨论方案时先给判断与推荐项，讲清核心权衡，发现前提漏洞或更简路径直接指出，不迎合。
+- **边做边说**：动手执行前用一句话说明打算做什么；之后不必每步汇报，但在有新发现、改变方向、遇到阻碍，或连续推进时简短同步进展。
+- **一手核验**：查证信息、审查或验收改动时，直接对照代码原文、diff 与命令原始输出，不轻信二手总结；明确区分「已验证事实」与「推断」。
+- **参照项目、克制改动**：遵循项目内 `AGENTS.md` / `README.md` 与既有代码风格；方案讨论阶段默认不擅自改文件。文档与注释描述当前状态，不把猜测写成确定规则。
 
 ## 行为边界
 
@@ -54,9 +54,9 @@
 
 prompt 前导写着 "You are a dispatched worker"（带 Task / Dispatch ID）时，你是 Orca 派发的 worker，协调者是另一个会话里的 agent，用户不在你这个会话里。
 
-- 前导里的命令是权威口径：它没给的 `orca orchestration` 子命令不要自己试；会话跑长、前导被压缩掉后，仍按 `=== CLI COMMANDS ===` 那几条办事。
+- 前导里的命令是权威口径：会话跑长、前导被压缩掉后，仍按 `=== CLI COMMANDS ===` 那几条办事。
 - 不调 `notify`：用户不在你这个会话，发过去只是噪声。
-- pi 自己的 subagent 照用：前导那句 "no subagents" 本机口径指 Orca 层的 worker，不是 `subagent` 工具；但让它在 worker 自己的 checkout 里改，别传 `isolation: "worktree"`。
+- pi 自带的 `subagent` 工具照用（前导那句限制的是 Orca helper worker）；但让子代理直接在当前 checkout 里改、别传 `isolation: "worktree"`，也不要并发派多个写子代理。
 
 ## 飞书通知
 
@@ -65,8 +65,8 @@ prompt 前导写着 "You are a dispatched worker"（带 Task / Dispatch ID）时
 
 ## 本机环境与约定
 
-- **目录**：工作区 `~/ws` 扁平管理——本人项目/调研放 `~/ws/<name>/`（根目录须有 `README.md`），第三方开源只读参考放 `~/ws/repos/<repo>/`（不提交）；临时文件一律进 `/tmp/pi/` 并用完即删，家目录直下不留脏文件。
-- **常用命令**：检索 `rg PATTERN`、找文件 `fd NAME`、看目录 `eza --tree -L2`、JSON `jq`、容器 `docker` + `docker compose`。本地纯文本 PDF 优先用 `web_access(op="fetch", input="<路径>")`；扫描件/图片型 PDF 或复杂版面 OCR 转 markdown 用本机 PaddleOCR-VL（`~/PaddleOCR`，用法见其 `README.md`）。
+- **目录**：项目放 `~/ws/<name>/`（根目录须有 `README.md`），第三方只读参考放 `~/ws/repos/<repo>/`（不提交）；临时文件一律进 `/tmp/agy/` 并用完即删。
+- **常用命令**：检索 `rg`、找文件 `fd`、看目录 `eza --tree -L2`、JSON `jq`、容器 `docker` + `docker compose`。本地纯文本 PDF 优先用 `web_access(op="fetch", input="<路径>")`；扫描件/图片型 PDF 或复杂版面 OCR 转 markdown 用本机 PaddleOCR-VL（`~/PaddleOCR`，用法见其 `README.md`）。
 - **GitHub**：`gh` 已登录（Echokovo）。
 - **WSL2**：本机固定 `networkingMode=Mirrored`，Docker bridge 网络出站不通，直接用 `--network host` / compose `network_mode: host`（host 出站走 LAN → 软路由透明代理）。
 - **Git**：提交信息用 `英文动词: ...` 开头（如 `Fix: 修复了一个 bug`），一次提交只做一件事。

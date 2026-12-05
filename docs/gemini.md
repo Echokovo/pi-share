@@ -11,7 +11,7 @@
 | [`home/.gemini/GEMINI.md`](../home/.gemini/GEMINI.md) | `~/.gemini/GEMINI.md` | 全局规则唯一实体。其余三个候选路径（`~/.gemini/AGENTS.md`、`~/.gemini/config/{AGENTS,GEMINI}.md`）不要同时放置文件——agy 按解析路径去重，放两份会被重复注入。 |
 | [`home/.gemini/config/config.json`](../home/.gemini/config/config.json) | `~/.gemini/config/config.json` | 禁用内置 `swarm` 插件。 |
 | [`home/.gemini/config/agents/lean.md`](../home/.gemini/config/agents/lean.md) | `~/.gemini/config/agents/lean.md` | 精简主 agent：仅保留 frontmatter 与 7 个基础工具白名单，去掉 swarm、workflow、子代理与浏览器等工具。通过 `agy --agent lean` 按需启用，不影响默认 `agy`。 |
-| ——（不入库） | `~/.gemini/config/skills/` | agy 专属 skills（如 `orchestration`、`orca-cli` 及文风类 skill）。第三方文本不随仓库分发，下方 `cp` 不会覆盖此目录；安装后手动移入即可。若同时使用 pi，建议仅在 `~/.agents/skills/` 保留通用 skill 或留空，避免 agy 专属 description 进入 pi 上下文。 |
+| ——（不入库） | `~/.gemini/config/skills/` | agy 专属 skills（如 `orchestration`、`orca-cli`、[`gemini-frontend-design`](https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design) 及文风类 skill）。第三方文本不随仓库分发，下方 `cp` 不会覆盖此目录；安装后手动移入即可。若同时使用 pi，建议仅在 `~/.agents/skills/` 保留通用 skill 或留空，避免 agy 专属 description 进入 pi 上下文。 |
 
 ## 上下文精简策略
 
@@ -20,7 +20,7 @@
 1. **工具白名单硬裁剪（`agents/lean.md`）**：仅保留 `read_file`、`write_file`、`edit_file`、`run_command`、`manage_task`、`ask_question`、`search_web` 共 7 个工具，其余工具定义不进入模型上下文；启动时传 `--agent lean` 生效。
    - **内置 skills 零注入**：agy 的内置 skills（`~/.gemini/antigravity-cli/builtin/skills/`）由 agent 配置按名挂载，而非扫描目录自动加载。`lean` 未挂载任何内置 skill，因此日常使用 `--agent lean` 时无需关闭 `agy` 自动更新，也不必在升级后清理 `builtin/skills/`（仅回退默认 `agy` 时可见内置 skills）。
 2. **禁用冗余插件（`config.json`）**：显式关闭内置 `swarm` 插件，避免相关工具与提示词注入。
-3. **Skills 隔离与按需隐藏**：仅在 agy 使用的 skills 放入 `~/.gemini/config/skills/`；只需手动触发的 skill（如 `orca-cli`），在其 `SKILL.md` frontmatter 中加入 `disable-model-invocation: true`，使其从默认注入的 `<skills>` 列表中隐藏，需要时通过 `/<skill-name>` 手动调用。
+3. **Skills 隔离与按需隐藏**：仅在 agy 使用的 skills 放入 `~/.gemini/config/skills/`；只需手动触发的 skill（如 `orca-cli`、`gemini-frontend-design`），在其 `SKILL.md` frontmatter 中加入 `disable-model-invocation: true`，使其从默认注入的 `<skills>` 列表中隐藏，需要时通过 `/<skill-name>` 手动调用。
 
 > 📌 **计费备忘**：agy 1.5.17 曾对自定义 `--agent` 收取 4× 溢价，该限制已于 2026-11-30 在服务端撤回（issue #1890）。若后续溢价复现，停用 `--agent lean`（或删除 `~/.gemini/config/agents/lean.md`）即可回退默认 agent。
 

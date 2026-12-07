@@ -24,4 +24,4 @@
 - **WSL2**：本机固定 `networkingMode=Mirrored`，Docker bridge 网络出站不通，直接用 `--network host` / compose `network_mode: host`（host 出站走 LAN → 软路由透明代理）。
 - **Git**：提交信息用 `英文动词: ...`（如 `Fix: 修复超时重试`），一次提交只做一件事。
 - **终端沙箱**：只读与本地测试留在沙箱内；已确认的 `.git` 写操作及确需联网或访问 `~/.gemini` 等被遮蔽路径的命令，直接带 `BypassSandbox: true`，无需先在沙箱内试错。
-- **Orca**：派发 Orca worker 默认使用 `--agent pi`。
+- **Orca**：派发 Orca worker 默认使用 `--agent pi`；要求 GPT 审核结果时，派发只读 worker（`--agent pi --model gpt/gpt-6.2-sol`），优先复用实现者 worktree。

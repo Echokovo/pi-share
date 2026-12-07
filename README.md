@@ -317,33 +317,33 @@ npx skills add Neeeophytee/agent-stylebooks -g -s microsoft-writing-style
 - 同时使用 pi 与 agy 时，若需避免 agy 专属 skill（如 `orchestration`、`orca-cli`）暴露给 pi，可参考 [`docs/gemini.md`](docs/gemini.md) 做目录隔离。
 - **常用命令**：`npx skills ls -g` 查看列表，`npx skills update -g` 同步上游更新；日常按需自动触发，也可通过 `/skill:<name>` 强制载入。
 
-### 6.2 多会话运行时：Orca
+### 6.2 多会话运行时：Orca（无头服务端 + Web 瘦客户端）
 
 pi 的 TUI 一个进程一次只呈现一个会话。多项目并行时，多个终端窗口切换不便，断连或误关窗口会导致进程丢失，也不易察觉后台会话是否正在等待交互。
 
-**Orca** 将运行时放到一台 Linux/WSL 服务端，Windows、macOS 与手机端仅作为 UI 客户端（Remote Orca Server 形态）：关窗断连不影响 agent 进程，多客户端可接回同一批 tab；并内置 agent 状态指示、Needs You 计数、系统通知以及 diff / PR / worktree 托管。它**不是** SSH target，也不同于 `\\wsl.localhost`（后者经由 9P 协议，git 与文件监视较慢）。
+**Orca** 将运行时放到一台 Linux/WSL 服务端，客户端仅保留一层轻量 UI（Remote Orca Server 形态）：关窗断连不影响 agent 进程，多客户端可接回同一批 tab，并内置 agent 状态指示、Needs You 计数以及 diff / PR / worktree 托管。这里用**官方 Web 客户端**充当 UI 层：服务端直接对外提供 `web-index.html`，Windows 侧只需一个 Chromium `--app=` 独立窗口——无需安装 Electron 桌面端，也没有本地 daemon 与后台常驻进程。它**不是** SSH target，也不同于 `\\wsl.localhost`（后者经由 9P 协议，git 与文件监视较慢）。
 
 > 若仅需在终端内多开几个 pane，使用 tmux 或 Zellij 这类通用复用器即可，不必单独引入一套运行时。
 
 ```text
-Windows · Orca 客户端（UI）
-   │  localhost:6768  (依赖 WSL2 networkingMode=Mirrored)
+Windows · Chromium --app 窗口（服务端下发的 web-index.html）
+   │  http://127.0.0.1:6768  (依赖 WSL2 networkingMode=Mirrored)
    ▼
-WSL · orca-serve.service（user unit）
+WSL · orca-serve.service（user unit，自动附带 --web-client-root）
    ├─ ~/ws/* 仓库与 worktree
    ├─ 终端 PTY + agent 进程（pi / claude / codex）
    └─ 手机 / 另一台机器 ◀── tailnet
 ```
 
 <details>
-<summary>📦 <strong>展开查看 WSL 服务端与 Windows 客户端安装步骤</strong></summary>
+<summary>📦 <strong>展开查看服务端安装、Web bundle 落位与配对</strong></summary>
 
-> 前提：Windows 客户端拨 `localhost:6768` 依赖 `.wslconfig` 中的 `[wsl2] networkingMode=Mirrored`（Windows 11 22H2+，**非默认值**，NAT 模式下无法直接连通）。
+> 前提：Windows 侧访问 `127.0.0.1:6768` 依赖 `.wslconfig` 中的 `[wsl2] networkingMode=Mirrored`（Windows 11 22H2+，**非默认值**，NAT 模式下无法直接连通）。
 
-服务端使用 **server 专用 tar 包**（不含 Electron，无需在 WSL 里补充 X/GTK 依赖；代价是没有内置浏览器面板、听写与 paired web 客户端）。Linux 上 CLI 名称为 **`orca-ide`**（`orca` 让给了 GNOME 读屏）：
+服务端使用 **server 专用 tar 包**（不含 Electron，无需在 WSL 中补装 X/GTK 依赖）。Linux 上 CLI 名称为 **`orca-ide`**（`orca` 让给了 GNOME 读屏）：
 
 ```bash
-V=<与客户端一致的版本号>
+V=<版本号，server 包与下方 .deb 须同版本>
 mkdir -p ~/.local/share/orca-server && cd ~/.local/share/orca-server
 base=https://github.com/stablyai/orca/releases/download/v$V
 curl -fLO "$base/orca-server-linux-x64.tar.gz"
@@ -351,24 +351,56 @@ curl -fLO "$base/orca-server-sha256sums.txt"
 grep 'orca-server-linux-x64' orca-server-sha256sums.txt | sha256sum -c -
 tar -xzf orca-server-linux-x64.tar.gz --strip-components=1
 install -d ~/.local/bin && ln -sf "$PWD/bin/orca-ide" ~/.local/bin/orca-ide
+```
 
-# 固化成 user unit（--port/--bind 直接写进 ExecStart，并 enabled）
+server 专用包**不含 Web bundle**。`orca-ide serve` 启动时会扫描 `~/.local/share/orca-server/out/renderer/`（需同时包含 `web-index.html` 与 `.orca-web-client-files.json`），命中后自动向 `orcad-server.js` 传入 `--web-client-root`，因此需从同版本 Linux `.deb` 包中提取 `renderer`：
+
+```bash
+curl -fLO "$base/orca-ide_${V}_amd64.deb"
+dpkg-deb -x orca-ide_${V}_amd64.deb /tmp/pi/orca-deb
+rm -rf ~/.local/share/orca-server/out/renderer
+cp -a /tmp/pi/orca-deb/opt/Orca/resources/app.asar.unpacked/out/renderer \
+      ~/.local/share/orca-server/out/renderer
+rm -rf /tmp/pi/orca-deb
+```
+
+```bash
+# 固化成 user unit（--port/--bind 写进 ExecStart，并 enabled）
 orca-ide serve service install --port 6768 --bind 0.0.0.0
 orca-ide serve service status
 
-# 向正在运行的服务端获取一条配对链接（不重启、不影响已连客户端）
-orca-ide pair --address localhost
+# 验证：进程参数里应出现 --web-client-root，入口返回 200
+ps -eo args | grep orcad-server.js | grep -v grep
+curl -sI http://127.0.0.1:6768/web-index.html | head -n 1
+
+# 取一条 Web 客户端配对链接（不重启服务，已连客户端不受影响）
+orca-ide pair --address 127.0.0.1 --json | jq -r .result.webClientUrl
 ```
 
-Windows 客户端：安装 `orca-windows-setup.exe` → Settings → Remote Orca Servers → Add Server → 粘贴配对链接。授权信息持久化在 profile 中，服务或电脑重启后无需手工重连。
+`webClientUrl` 形如 `http://127.0.0.1:6768/web-index.html#<offer>`。首次用它打开页面即完成配对，凭据落在浏览器 profile 的 localStorage，之后直接用不带 `#` 的固定地址即可。
 
 </details>
 
-**四个使用要点**：
-- **两端版本必须一致**，否则客户端会报 `incompatible protocol version`。
-- **绑定地址决定允许配对的来源**：`--bind 0.0.0.0` 用于手机或另一台机器经局域网 / tailnet 接入；仅限本机使用时可改 `127.0.0.1` 并重启。
-- **agent 状态由 Orca 托管**：客户端会往 `~/.pi/agent/extensions/` 投放三个 `@orca-managed-pi-extension` 文件（`orca-agent-status.ts`、`orca-prefill.ts`、`orca-titlebar-spinner.ts`），随客户端版本更新，无需手动安装也不要提交进仓库。
+**Windows 侧**：任意 Chromium 内核浏览器配合独立 profile 均可。推荐使用 Ungoogled Chromium（`winget install --id eloston.ungoogled-chromium -e`）；也可直接使用系统自带的 Edge（将 `chrome.exe` 替换为 `msedge.exe`）：
+
+```bat
+"C:\Users\<you>\AppData\Local\Chromium\Application\chrome.exe" ^
+  --user-data-dir="%LOCALAPPDATA%\OrcaWebProfile" ^
+  --app="http://127.0.0.1:6768/web-index.html" ^
+  --start-maximized
+```
+
+可将其保存为快捷方式或 `.cmd`。`--app=` 会隐藏地址栏与标签页，避免浏览器抢占 `Ctrl+W`/`Ctrl+T`；如需开机自启，在计划任务中配置「登录时触发 + 延迟 30 秒」执行同一命令即可。
+
+**使用要点与已知限制**：
+- **版本必须对齐**：server tar 包（`~/.local/share/orca-server/VERSION`）与提取 `out/renderer` 的 `.deb` 须同版本；若搭配手机或桌面客户端，两端版本也须一致，否则会报 `incompatible protocol version`。
+- **绑定地址与配对地址是两件事**：`--bind` 决定服务端监听范围（需手机或其他机器接入时设为 `0.0.0.0`）；配对链接中的目标 host 由 `orca-ide pair --address <host>` 决定，手机端另加 `--mobile`。
+- **跨机访问受 Secure Context 限制**：WebCrypto 仅在 `localhost` / `127.0.0.1` 或 HTTPS 下可用，`http://<tailnet-ip>:6768` 不属于安全上下文，E2EE 设备密钥与配对大概率直接失败（未实测）。远程访问建议通过 SSH 端口转发映射到本机回环后再打开。
+- **Web 端设置只存在浏览器里**：主题、字体、快捷键等保存在该 profile 的 localStorage（`orca.web.settings.v1`），仅少量 feature 开关经 RPC 同步到服务端，不与服务端 profile 或其他设备互通；更换 profile 或设备需重配外观。
+- **没有桌面端能力**：无系统原生通知与提示音（可由手机端 Orca 或前文飞书通知补足）、无法从界面唤起本地编辑器或资源管理器、无内置浏览器面板。
+- **agent 状态由服务端托管**：`orcad` 会向 `~/.pi/agent/extensions/` 投放三个 `@orca-managed-pi-extension` 文件（`orca-agent-status.ts`、`orca-prefill.ts`、`orca-titlebar-spinner.ts`），随服务端版本自动更新，无需手动安装也不要提交进仓库。
 - **通过 agent 下拉框启动，不要手敲 `pi`**：手敲启动的 tab 不会被识别为 agent tab，没有状态指示点，也不会计入 Needs You 与 Agents feed。
+- **窗口尺寸由浏览器记忆**：同一 profile 已有进程运行时，再次点击快捷方式只会复用该进程新开窗口，`--start-maximized` 仅在冷启动时生效；如需确保最大化，先关闭旧窗口再启动。
 
 系统重启后，Orca 仅恢复布局与最后一次 scrollback，agent 进程需手动接回：
 

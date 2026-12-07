@@ -65,7 +65,7 @@ prompt 前导写着 "You are a dispatched worker"（带 Task / Dispatch ID）时
 
 ## 本机环境与约定
 
-- **目录**：项目放 `~/ws/<name>/`（根目录须有 `README.md`），第三方只读参考放 `~/ws/repos/<repo>/`（不提交）；临时文件一律进 `/tmp/agy/` 并用完即删。
+- **目录**：项目放 `~/ws/<name>/`（根目录须有 `README.md`），第三方只读参考放 `~/ws/repos/<repo>/`（不提交）；临时文件一律进 `/tmp/pi/` 并用完即删。
 - **常用命令**：检索 `rg`、找文件 `fd`、看目录 `eza --tree -L2`、JSON `jq`、容器 `docker` + `docker compose`。本地纯文本 PDF 优先用 `web_access(op="fetch", input="<路径>")`；扫描件/图片型 PDF 或复杂版面 OCR 转 markdown 用本机 PaddleOCR-VL（`~/PaddleOCR`，用法见其 `README.md`）。
 - **GitHub**：`gh` 已登录（Echokovo）。
 - **WSL2**：本机固定 `networkingMode=Mirrored`，Docker bridge 网络出站不通，直接用 `--network host` / compose `network_mode: host`（host 出站走 LAN → 软路由透明代理）。

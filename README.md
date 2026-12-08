@@ -34,7 +34,7 @@
 
 ### 步骤 1：安装扩展
 
-确保环境中 `git` 与 `npm` 可用，运行以下命令（与 `home/.pi/agent/settings.json` 的 16 个包对齐）：
+确保环境中 `git` 与 `npm` 可用，运行以下命令（与 `home/.pi/agent/settings.json` 的 15 个包对齐）：
 
 ```bash
 # 核心记忆与文档裁剪
@@ -43,7 +43,6 @@ pi install npm:pi-observational-memory            # 长期观测记忆（观察 
 
 # 上下文可视化与降噪
 pi install npm:pi-nano-context                    # 编辑器下方紧凑分段上下文条
-pi install npm:pi-context-view                    # 可视化 Prompt / 工具定义 / 扩展占用
 pi install npm:@luan.sh/pi-collapse-transcript    # 将工具活动折叠为可展开分组
 pi install npm:@narumitw/pi-btw                   # /btw 侧问线程：独立面板，不进主上下文
 
@@ -214,9 +213,8 @@ home/                  # 镜像 home 布局，落位即 cp 到 ~；不要在仓�
 - **`"treeFilterMode": "no-tools"` & `"hideThinkingBlock": true`**：默认不将工具执行详情展开到交互树中（如需临时查看全部，可在 `/tree` 中按 `ctrl+a`，或按 `ctrl+o` 循环切换过滤模式），同时折叠推理思考块。
 - **`"notices.cacheMisses": true` & `"cacheWarming": "idle"`**：开启缓存监控并在会话空闲时自动预热提示词缓存，降低重复计费；同组一并管理缓存预热、压缩花费与推理块丢失提示（Pi 1.6.1 起由旧的 `showCacheMissNotices` 拆分而来，旧键会自动迁移）。
 - **`"fullscreenExitOutput": "resume-hint"` & `"fullscreenScrollbar": "always"`**：退出全屏时打印恢复会话命令，方便接续；滚动条常驻显示以便感知当前历史位置。
-- **三个视图补位扩展**（负责“历史如何折叠/展示”，与 `treeFilterMode` 互不替代）：
+- **两个视图补位扩展**（负责“历史如何折叠/展示”，与 `treeFilterMode` 互不替代）：
   - `pi-nano-context`：编辑器下方紧凑分段上下文条，替换默认上下文计数。
-  - `pi-context-view`：可视化 base prompt、工具定义与扩展注入的上下文占用。
   - `@luan.sh/pi-collapse-transcript`：把连续的工具活动折叠成可展开分组。
 
 ### 记忆调度（pi-observational-memory）

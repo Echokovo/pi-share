@@ -24,7 +24,7 @@
 要求：
 1. 动手前先确认前提：`pi --version` ≥ 1.6.1，`git` 与 `npm` 可用。若 `~/.pi/agent` 下已有旧配置，先备份并展示 diff，不要直接覆盖。
 2. 只安装 README 步骤 1 列出的扩展包，不要自行追加扩展或改动架构。
-3. 步骤 2「落地检查」中列出的「作者本机偏好」（`~/ws` 工作区约定、`gh`/`docker` 等本机工具与登录状态、WSL2/Docker 网络限制、PaddleOCR-VL、飞书通知、Orca worker 模式、`terminal.images: "kitty"`、外观配色）不是每台机器都需要，逐条问我是否保留，不需要就删掉对应段落。
+3. 步骤 2「落地检查」中列出的「作者本机偏好」（`~/ws` 工作区约定、`gh`/`docker` 等本机工具与登录状态、WSL2/Docker 网络限制、PaddleOCR-VL、Chrome/Playwright 路径、飞书通知、Orca worker 模式、`terminal.images: "kitty"`、外观配色）不是每台机器都需要，逐条问我是否保留，不需要就删掉对应段落。
 4. 需要填写密钥（`DEEPSEEK_API_KEY`、`EXA_API_KEY`）、选择模型、修改飞书 `recipient`，或遇到任何分歧时，停下来问我，不要替我决定；密钥只写进你的 shell 配置文件，不要写进仓库。
 5. 落位后自检并汇报：`jq empty ~/.pi/agent/*.json` 是否通过；启动 pi 或 `/reload` 后扩展是否加载；`/model` 里能否选到廉价模型（若配了 `enabledModels`，需确认它已在白名单里）；`/context` 显示的窗口是否符合预期（未配置 `models.json` 时按模型默认窗口即可）。
 6. 不要执行 `git commit` / `git push`，也不要改动 `~/.pi/agent` 与当前项目之外的文件。
@@ -88,7 +88,7 @@ cp -r home/.pi/agent/. ~/.pi/agent/
 - **`web-search.json`**：`allowRemoteHostedProviders: true` 会将抓取目标 URL 发给 Jina 远端托管服务，访问内网或敏感地址时可设为 `false`；不使用 Exa 时移除 `exaApiKey` 字段即可。
 
 **2. 作者本机偏好（按需删改，不影响其余配置生效）**
-- **`home/.pi/agent/AGENTS.md`**：`~/ws` 工作区目录约定、`gh`/`docker` 等本机工具与登录状态、WSL2 + Docker 的 mirrored 网络限制、PaddleOCR-VL 路径、飞书通知格式、Orca worker 模式（仅在被 Orca 当受监督 worker 拉起时生效，不用 Orca 可整节删除）。
+- **`home/.pi/agent/AGENTS.md`**：`~/ws` 工作区目录约定、`gh`/`docker` 等本机工具与登录状态、WSL2 + Docker 的 mirrored 网络限制、PaddleOCR-VL 与系统 Chrome / 全局 Playwright CLI 路径、飞书通知格式、Orca worker 模式（仅在被 Orca 当受监督 worker 拉起时生效，不用 Orca 可整节删除）。
 - **`home/.pi/agent/settings.json`**：`theme`、`defaultThinkingLevel`、`tokenSpeed` 等外观与交互口味项。
 
 ### 步骤 3：配置环境变量

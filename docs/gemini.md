@@ -46,6 +46,7 @@ ln -sfn "$PWD/home/.gemini/GEMINI.md" ~/.gemini/GEMINI.md
 
 - `~/ws` 项目目录与 `/tmp/agy/` 临时目录约定。
 - WSL2 Docker 的 `networkingMode=Mirrored` 网络限制（默认改走 `--network host`）。
+- 系统 Chrome `/usr/bin/google-chrome` 与全局 `playwright` CLI 路径（浏览器自动化用）。
 - Orca 派发 worker 未指定 agent 时默认 `--agent pi`（不用 Orca 可删）。
 
 ## 选装状态栏：`agy-powerline`

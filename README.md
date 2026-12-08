@@ -319,12 +319,12 @@ npx skills add Neeeophytee/agent-stylebooks -g -s microsoft-writing-style
 
 pi 的 TUI 一个进程一次只呈现一个会话。多项目并行时，多个终端窗口切换不便，断连或误关窗口会导致进程丢失，也不易察觉后台会话是否正在等待交互。
 
-**Orca** 将运行时放到一台 Linux/WSL 服务端，客户端仅保留一层轻量 UI（Remote Orca Server 形态）：关窗断连不影响 agent 进程，多客户端可接回同一批 tab，并内置 agent 状态指示、Needs You 计数以及 diff / PR / worktree 托管。这里用**官方 Web 客户端**充当 UI 层：服务端直接对外提供 `web-index.html`，Windows 侧只需一个 Chromium `--app=` 独立窗口——无需安装 Electron 桌面端，也没有本地 daemon 与后台常驻进程。它**不是** SSH target，也不同于 `\\wsl.localhost`（后者经由 9P 协议，git 与文件监视较慢）。
+**Orca** 将运行时放到一台 Linux/WSL 服务端，客户端仅保留一层轻量 UI（Remote Orca Server 形态）：关窗断连不影响 agent 进程，多客户端可接回同一批 tab，并内置 agent 状态指示、Needs You 计数以及 diff / PR / worktree 托管。这里用**官方 Web 客户端**充当 UI 层：服务端直接对外提供 `web-index.html`，Windows 侧只需一个浏览器窗口加载它——无需安装 Electron 桌面端，也没有本地 daemon 与后台常驻进程。它**不是** SSH target，也不同于 `\\wsl.localhost`（后者经由 9P 协议，git 与文件监视较慢）。
 
 > 若仅需在终端内多开几个 pane，使用 tmux 或 Zellij 这类通用复用器即可，不必单独引入一套运行时。
 
 ```text
-Windows · Chromium --app 窗口（服务端下发的 web-index.html）
+Windows · Chrome / Edge 窗口（加载服务端下发的 web-index.html）
    │  http://127.0.0.1:6768  (依赖 WSL2 networkingMode=Mirrored)
    ▼
 WSL · orca-serve.service（user unit，自动附带 --web-client-root）
@@ -379,21 +379,23 @@ orca-ide pair --address 127.0.0.1 --json | jq -r .result.webClientUrl
 
 </details>
 
-**Windows 侧**：任意 Chromium 内核浏览器配合独立 profile 均可。推荐使用 Ungoogled Chromium（`winget install --id eloston.ungoogled-chromium -e`）；也可直接使用系统自带的 Edge（将 `chrome.exe` 替换为 `msedge.exe`）：
+**Windows 侧**：任意 Chromium 内核浏览器均可。最省事的是用系统 Chrome / Edge 的**日常 profile 开普通标签页**，地址固定为 `http://127.0.0.1:6768/web-index.html`（首次用带 `#` 的配对链接打开一次即完成配对，之后用不带 `#` 的地址即可）。代价是与日常浏览数据共用同一个 profile：清「Cookie 及其他网站数据」会把配对凭据一起带走，需要重新配对，`Ctrl+W`/`Ctrl+T` 也可能被浏览器自身接管。
+
+若希望页面更像独立应用，可另开一个独立 profile 并以 `--app=` 启动（隐藏地址栏与标签页，同时把配对凭据与日常浏览隔离开）：
 
 ```bat
-"C:\Users\<you>\AppData\Local\Chromium\Application\chrome.exe" ^
+"C:\Program Files\Google\Chrome\Application\chrome.exe" ^
   --user-data-dir="%LOCALAPPDATA%\OrcaWebProfile" ^
   --app="http://127.0.0.1:6768/web-index.html" ^
   --start-maximized
 ```
 
-可将其保存为快捷方式或 `.cmd`。`--app=` 会隐藏地址栏与标签页，避免浏览器抢占 `Ctrl+W`/`Ctrl+T`；如需开机自启，在计划任务中配置「登录时触发 + 延迟 30 秒」执行同一命令即可。
+Edge 把 `chrome.exe` 换成 `msedge.exe`、路径改成 Edge 的安装目录即可。命令可保存为快捷方式或 `.cmd`；如需开机自启，在计划任务中配置「登录时触发 + 延迟 30 秒」执行同一命令。
 
 **使用要点与已知限制**：
 - **版本必须对齐**：server tar 包（`~/.local/share/orca-server/VERSION`）与提取 `out/renderer` 的 `.deb` 须同版本；若搭配手机或桌面客户端，两端版本也须一致，否则会报 `incompatible protocol version`。
 - **绑定地址与配对地址是两件事**：`--bind` 决定服务端监听范围（需手机或其他机器接入时设为 `0.0.0.0`）；配对链接中的目标 host 由 `orca-ide pair --address <host>` 决定，手机端另加 `--mobile`。
-- **跨机访问受 Secure Context 限制**：WebCrypto 仅在 `localhost` / `127.0.0.1` 或 HTTPS 下可用，`http://<tailnet-ip>:6768` 不属于安全上下文，E2EE 设备密钥与配对大概率直接失败（未实测）。远程访问建议通过 SSH 端口转发映射到本机回环后再打开。
+- **跨机访问卡在 Secure Context，而不是网络**：renderer 只在 `window.isSecureContext` 为真时签发 E2EE 设备密钥（Ed25519），即 `https` 或回环地址；`http://<tailnet-ip>:6768` 这类明文源会退回旧版 token 或只存「可复用配对码」，页面挂安全提示，**不是**硬拒绝。远程访问可用 `tailscale serve --bg --https=443 http://127.0.0.1:6768` 反代到回环（首次需在 Tailscale 管理台 DNS 页启用 HTTPS Certificates，否则 `tailscale cert` 报 `does not support getting TLS certs`），再以 `orca-ide pair --address <host>.ts.net` 取配对链接、远程端用 `https://<host>.ts.net` 打开，即可拿到设备密钥；也可用 SSH 端口转发映射到本机回环。
 - **Web 端设置只存在浏览器里**：主题、字体、快捷键等保存在该 profile 的 localStorage（`orca.web.settings.v1`），仅少量 feature 开关经 RPC 同步到服务端，不与服务端 profile 或其他设备互通；更换 profile 或设备需重配外观。
 - **没有桌面端能力**：无系统原生通知与提示音（可由手机端 Orca 或前文飞书通知补足）、无法从界面唤起本地编辑器或资源管理器、无内置浏览器面板。
 - **agent 状态由服务端托管**：`orcad` 会向 `~/.pi/agent/extensions/` 投放三个 `@orca-managed-pi-extension` 文件（`orca-agent-status.ts`、`orca-prefill.ts`、`orca-titlebar-spinner.ts`），随服务端版本自动更新，无需手动安装也不要提交进仓库。

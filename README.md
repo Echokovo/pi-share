@@ -280,12 +280,12 @@ home/                  # 镜像 home 布局，落位即 cp 到 ~；不要在仓�
 
 ## 5. 全局工作约定
 
-位于 `home/.pi/agent/AGENTS.md`（落位至 `~/.pi/agent/AGENTS.md`），对本机所有 pi 进程生效；项目级 `AGENTS.md` 优先级更高，全局配置仅守最底层的操作安全基准。完整正文见 [`home/.pi/agent/AGENTS.md`](home/.pi/agent/AGENTS.md)，核心骨架如下：
+位于 `home/.pi/agent/AGENTS.md`（落位至 `~/.pi/agent/AGENTS.md`），对本机所有 pi 进程生效；项目级 `AGENTS.md` 优先级更高，全局配置聚焦具体可执行的防错纪律与工具触发条件。完整正文见 [`home/.pi/agent/AGENTS.md`](home/.pi/agent/AGENTS.md)，核心骨架如下：
 
-- **三条安全红线**：密钥/Token/Cookie 不进文件、代码、日志或命令参数；不为“测试全绿”删改既有断言；不静默回撤他人改动。
-- **高风险操作先确认**：`git push` / `commit`、`git reset --hard/clean/rebase`、`gh pr/merge/close/release`、`sudo`、改动任务范围外文件或 Schema、ssh 远程目录变更，一律先确认。
-- **编码与排错**：按「现有能力 → 删旧复用 → 平台与依赖 → 最小改动 → 新抽象」取第一个足够方案；连续三次失败即停，转而指出可疑假设。
-- **子代理与交付**：主会话保留拆解、决策与最终验收；广度只读检索交给 `Explore`，边界清晰的实现交给 `general-purpose`。工程交付按需附「验证 / 盲区 / 假设 / 副作用」说明（无实质内容不硬凑），纯问答与讨论免附。
+- **硬边界与排错纪律**：先读代码、实跑命令再下结论；守住任务范围与无关改动、测试断言、机密隔离三条红线；排错连续三次未果即停并列出可疑假设。
+- **高风险操作确认**：独立会话下，`git push` / `commit`、`git reset --hard/clean/rebase`、`gh pr/merge/close/release`、引入新依赖、改 Schema、ssh 远程变更与 `sudo` 均需确认（Orca worker 模式下由任务指令与协调者 `ask` 覆盖）。
+- **子代理与运行模式**：主会话处理单点读写与小改动，仅广度只读检索（>3 文件）派 `Explore`、大输出或大批量改造派 `general-purpose`；同时约定 Orca worker 模式、压缩记忆 `recall` 与飞书通知触发条件。
+- **交付口径**：工程交付强制附「验证」（实跑命令与结果，未运行则明写），仅在存在未覆盖边界或关键取舍时补「遗留/假设」，纯问答与讨论免附。
 - **本机偏好**：见步骤 2 的[落地检查](#落地检查)，不需要可整段删除。
 
 ---

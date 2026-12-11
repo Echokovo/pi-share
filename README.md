@@ -34,7 +34,7 @@
 
 ### 步骤 1：安装扩展
 
-确保环境中 `git` 与 `npm` 可用，运行以下命令（与 `home/.pi/agent/settings.json` 的 14 个包对齐）：
+确保环境中 `git` 与 `npm` 可用，运行以下命令（与 `home/.pi/agent/settings.json` 的 13 个包对齐）：
 
 ```bash
 # 核心记忆与文档裁剪
@@ -43,7 +43,6 @@ pi install npm:pi-observational-memory            # 长期观测记忆（观察 
 
 # 上下文可视化与降噪
 pi install npm:@luan.sh/pi-collapse-transcript    # 将工具活动折叠为可展开分组
-pi install npm:@narumitw/pi-btw                   # /btw 侧问线程：独立面板，不进主上下文
 
 # 交互、通知与运维
 pi install npm:@amaster.ai/pi-channels            # 单向消息推送通道（飞书等）

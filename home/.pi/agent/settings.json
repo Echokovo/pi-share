@@ -16,8 +16,7 @@
     "npm:@ssk_dev/pi-subagents-lean",
     "npm:@luan.sh/pi-collapse-transcript",
     "npm:pi-invisible-continue",
-    "git:github.com/Echokovo/pi-hide-hf",
-    "npm:@narumitw/pi-btw"
+    "git:github.com/Echokovo/pi-hide-hf"
   ],
   "extensions": [
     "-builtin:llama.cpp",

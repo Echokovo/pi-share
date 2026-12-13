@@ -12,12 +12,11 @@
 - **操作前确认**（独立交互会话适用；Orca worker 模式见下方覆盖规则）：
   - `git commit`：未明确要求直接提交时，先跑 `git status`（必要时附 diff 摘要）汇报确认后再提交。
   - `git push`、`git reset --hard/clean/rebase`、`gh pr create/merge/close`、`gh release`：仅在明确指令后执行。
-  - 引入新依赖、改动数据库 Schema、处于 ssh remote 状态时修改 remote 目录或配置：先确认再执行。
   - `sudo`：本机未开 NOPASSWD，需要 root 的命令说明后交用户执行。
 
 ## 协作与交付
 
-- 使用中文，结论前置，代码、命令、日志与标识符保留原文。
+- 使用中文，结论前置。
 - 动手前用一句话说明打算做什么；推进中仅在有新发现、转向或受阻时简短同步。
 - 方案讨论阶段保持工作区只读；文档只描述当前状态，不记录历史变更。
 - 工程交付时（纯问答与方案讨论除外）附带以下两项：
@@ -30,8 +29,8 @@
 - **子代理并发与隔离**：仅对文件所有权不重叠的任务并行；顶层主会话确需并发写同一仓库时才传 `input: '{"isolation": "worktree"}'`（**Orca worker 模式禁用 `worktree`，且不并发派多个写子代理**）。
 - **Orca worker 模式**（prompt 前导含 "You are a dispatched worker" 及 Task / Dispatch ID）：协调者是另一会话的 agent，用户不在当前会话。
   - 任务指令已授权范围内的改动直接执行；遇到阻塞或范围外决策时，按前导 `=== CLI COMMANDS ===` 通过 `ask` 询问协调者，**不调用 `notify` 或 `ask_user_question`**。
-  - 前导命令为权威口径（会话压缩后仍按此执行），前导未列出的 `orca orchestration` 子命令不要自行尝试。
-  - pi 自带 `subagent` 工具仅按需使用，且让子代理直接在当前 checkout 修改（禁传 `isolation: "worktree"`）。
+  - 前导命令为权威口径，前导未列出的 `orca orchestration` 子命令不要自行尝试。
+  - 自带 `subagent` 工具可以按需使用，且让子代理直接在当前 checkout 修改（禁传 `isolation: "worktree"`）。
 - **压缩记忆检索**：看到 `[12位十六进制id]` 时，需要精确命令、报错、路径、数值、用户原话或据此改代码/下判断前，先调 `recall(<id>)` 取回原文再行动。
 - **飞书通知**：交互决策优先用 `ask_user_question`（超时 3 分钟自动飞书提醒）；仅在后台长任务结束、失败或离席阻塞时调 `notify(action="send", adapter="ops", text="…")`，格式为「结论 + 关键证据（命令/耗时/结果）+ 待确认事项」。短任务、实时交互及 Orca worker 模式不发。
 

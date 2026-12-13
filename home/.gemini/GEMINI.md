@@ -2,7 +2,7 @@
 
 ## 协作与交付
 
-- 使用中文，结论前置，保留代码、命令、日志与标识符原文；讨论方案时先给判断与推荐项，发现前提漏洞或更简路径直接指出。
+- 使用中文，结论前置；讨论方案时先给判断与推荐项，发现前提漏洞或更简路径直接指出。
 - 动手前用一句话说明打算做什么；推进中仅在有新发现、转向或受阻时同步进展。
 - 方案讨论阶段保持工作区只读；连续三次排错未果即停止，列出可疑假设后再推进。
 - 文档只描述当前状态，不记录历史变更，已验证事实与推断明确区分。
@@ -22,4 +22,4 @@
 - **WSL2 Docker**：本机为 `networkingMode=Mirrored`，Docker bridge 出站不通，容器联网用 `--network host` / `network_mode: host`。
 - **权限与沙箱**：本机未开 `sudo NOPASSWD`，需 root 的命令说明后交用户执行；写 `.git`、写工作区外路径或需联网的命令带 `BypassSandbox: true`。
 - **Git 提交**：消息以 `英文动词: ...` 开头（如 `Fix: 修复超时重试`），一次提交只做一件事。
-- **Orca**：派发 worker 默认 `--agent pi`；要求 GPT 审核时派发只读 worker（`--agent pi --model gpt/gpt-6.2-sol`），优先复用实现者 worktree。
+- **Orca**：派发 worker 默认 `--agent pi`；需要审核时派发 worker（`--agent pi --model gpt/gpt-6.3-astra`），优先复用实现者 worktree。

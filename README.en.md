@@ -70,7 +70,7 @@ The four companion extensions maintained in this ecosystem each have dedicated d
 | Repository | Purpose |
 |---|---|
 | [pi-ssh-tools](https://github.com/Echokovo/pi-ssh-tools/blob/main/README.en.md) | Explicit `/ssh` remote toolset (`ssh_read`, `ssh_write`, `ssh_edit`, `ssh_bash`) without replacing local tools |
-| [pi-ask-channel-reminder](https://github.com/Echokovo/pi-ask-channel-reminder/blob/main/README.en.md) | Push IM reminders via `pi-channels` when `ask_user_question` stays unanswered |
+| [pi-ask-channel-reminder](https://github.com/Echokovo/pi-ask-channel-reminder/blob/master/README.en.md) | Push IM reminders via `pi-channels` when `ask_user_question` stays unanswered |
 | [pi-update-summary](https://github.com/Echokovo/pi-update-summary/blob/main/README.en.md) | Fetch and summarize changelogs for pending Pi package updates on demand |
 | [pi-hide-hf](https://github.com/Echokovo/pi-hide-hf/blob/main/README.en.md) | Hide HuggingFace models from `/model` and disable remote catalog fetches when `HF_TOKEN` is set |
 

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="920" height="380" role="img" aria-label="pi-share architecture: three-tier model routing and 500k context window cap">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#11131e"/>
+      <stop offset="100%" stop-color="#181b2c"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#253459"/>
+      <stop offset="100%" stop-color="#1d2845"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d3832"/>
+      <stop offset="100%" stop-color="#182d29"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7f849c"/>
+    </marker>
+    <style>
+      .t { font-family: "Ubuntu Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .m { font-family: "Ubuntu Sans Mono", ui-monospace, SFMono-Regular, monospace; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="380" rx="14" fill="url(#bg)" stroke="#313244" stroke-width="1.2"/>
+
+  <!-- Section 1 -->
+  <text x="28" y="34" fill="#89b4fa" font-size="14" font-weight="700" class="t">1. Three-Tier Budget Routing · Flagship for Reasoning, Flash for Background Work</text>
+
+  <rect x="28" y="52" width="270" height="148" rx="10" fill="url(#blueGrad)" stroke="#89b4fa" stroke-width="1.2"/>
+  <rect x="42" y="64" width="60" height="20" rx="10" fill="#89b4fa26" stroke="#89b4fa88"/>
+  <text x="72" y="78" fill="#89b4fa" font-size="11" font-weight="700" text-anchor="middle" class="t">Main</text>
+  <text x="112" y="79" fill="#cdd6f4" font-size="13.5" font-weight="700" class="t">Flagship Reasoning</text>
+  <text x="42" y="106" fill="#bac2de" font-size="12" class="t">• Architecture, edits, debugging, review</text>
+  <text x="42" y="128" fill="#bac2de" font-size="12" class="t">• Collapsed tools &amp; thinking blocks</text>
+  <text x="42" y="150" fill="#bac2de" font-size="12" class="t">• Spend flagship quota where it counts</text>
+  <text x="42" y="182" fill="#9399b2" font-size="11" class="m">treeFilterMode: "no-tools"</text>
+
+  <path d="M 298 92 L 366 76" stroke="#7f849c" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 298 126 L 366 126" stroke="#7f849c" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 298 160 L 366 176" stroke="#7f849c" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+
+  <rect x="374" y="52" width="518" height="44" rx="8" fill="url(#greenGrad)" stroke="#a6e3a166"/>
+  <text x="392" y="71" fill="#a6e3a1" font-size="12.5" font-weight="700" class="t">Subagents (Explore / general-purpose)</text>
+  <text x="392" y="88" fill="#a6adc8" font-size="11" class="t">Broad read-only search, noisy tasks, optional Git worktree isolation</text>
+  <text x="876" y="78" fill="#a6e3a1" font-size="11.5" text-anchor="end" class="m">deepseek-flash:off</text>
+
+  <rect x="374" y="104" width="518" height="44" rx="8" fill="url(#greenGrad)" stroke="#a6e3a166"/>
+  <text x="392" y="123" fill="#a6e3a1" font-size="12.5" font-weight="700" class="t">Web Search Summaries (web_access)</text>
+  <text x="392" y="140" fill="#a6adc8" font-size="11" class="t">Summarizes Exa / Jina fetches without bloating the main context</text>
+  <text x="876" y="130" fill="#a6e3a1" font-size="11.5" text-anchor="end" class="m">deepseek-flash:off</text>
+
+  <rect x="374" y="156" width="518" height="44" rx="8" fill="url(#greenGrad)" stroke="#a6e3a166"/>
+  <text x="392" y="175" fill="#a6e3a1" font-size="12.5" font-weight="700" class="t">Observational Memory (observe / reflect)</text>
+  <text x="392" y="192" fill="#a6adc8" font-size="11" class="t">Observe at 25k · Reflect at 50k · Compact to ~10k observation pool</text>
+  <text x="876" y="182" fill="#a6e3a1" font-size="11.5" text-anchor="end" class="m">deepseek-flash:off</text>
+
+  <line x1="28" y1="222" x2="892" y2="222" stroke="#2b2e42" stroke-width="1"/>
+
+  <!-- Section 2 -->
+  <text x="28" y="250" fill="#cba6f7" font-size="14" font-weight="700" class="t">2. Long-Session Health · Cap Declared Context at 500k + Compact at 0.4 Ratio (~200k)</text>
+
+  <rect x="28" y="270" width="864" height="42" rx="8" fill="#1e2030" stroke="#363a4f"/>
+  <rect x="29" y="271" width="260" height="40" rx="7" fill="#a6e3a133" stroke="#a6e3a1" stroke-width="1.2"/>
+  <text x="159" y="289" fill="#a6e3a1" font-size="12.5" font-weight="700" text-anchor="middle" class="t">0 ~ 200k Active Working Zone</text>
+  <text x="159" y="304" fill="#bac2de" font-size="10.5" text-anchor="middle" class="m">ratio: 0.4 × 500k</text>
+
+  <rect x="293" y="271" width="215" height="40" fill="#89b4fa1a" stroke="#89b4fa55" stroke-dasharray="4 3"/>
+  <text x="400" y="289" fill="#89b4fa" font-size="12" font-weight="600" text-anchor="middle" class="t">200k ~ 500k Compaction Margin</text>
+  <text x="400" y="304" fill="#9399b2" font-size="10.5" text-anchor="middle" class="m">models.json contextWindow: 500,000</text>
+
+  <rect x="512" y="271" width="379" height="40" rx="6" fill="#f38ba818" stroke="#f38ba855" stroke-dasharray="4 3"/>
+  <text x="701" y="289" fill="#f38ba8" font-size="12" font-weight="600" text-anchor="middle" class="t">500k ~ 1M Avoided Zone</text>
+  <text x="701" y="304" fill="#9399b2" font-size="10.5" text-anchor="middle" class="t">Reduces "lost in the middle" &amp; avoids long-context tier pricing</text>
+
+  <line x1="291" y1="264" x2="291" y2="330" stroke="#f9e2af" stroke-width="2"/>
+  <circle cx="291" cy="264" r="4" fill="#f9e2af"/>
+  <text x="291" y="348" fill="#f9e2af" font-size="11.5" font-weight="600" text-anchor="middle" class="t">Compacts at ~200k → keeps ~10k distilled observations</text>
+  <text x="892" y="365" fill="#6c7086" font-size="10.5" text-anchor="end" class="m">github.com/Echokovo/pi-share</text>
+</svg>

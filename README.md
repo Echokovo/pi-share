@@ -1,11 +1,17 @@
 # pi-share：轻量、低成本的 Pi 配置方案
 
-基于 **Pi 1.6.1+** 的主力配置方案，包含精选扩展清单、子代理与观测记忆配置、全局工作约定，以及可选的多会话运行时（Orca）。仓库不含私有地址与密钥，**开箱可用，并附有每项调优的设计取舍**。
+**简体中文** | [English](README.en.md)
+
+基于 **Pi 1.10.0** 的主力配置方案（所列配置项自 1.6.1 起可用），包含精选扩展清单、子代理与观测记忆配置、全局工作约定，以及可选的多会话运行时（Orca）。仓库不含私有地址与密钥，**开箱可用，并附有每项调优的设计取舍**。
+
+![pi-share 核心架构：三层预算分流与 500k 上下文窗口截断](docs/assets/architecture.svg)
 
 核心设计目标有三条：
 1. **精简视图**：默认折叠工具调用与推理过程，终端滚动区只保留对话与关键结果。
 2. **三层预算分流**：主会话使用旗舰模型，观察记忆、子代理与网页摘要统一固定为低价 Flash 模型，避免后台任务消耗高价额度。
 3. **长会话保活**：将声明上下文窗口人为截断为 500k 并配合比率压缩，减少长文本下的注意力衰减（“中间遗忘”），保持多轮对话准确度。
+
+![Pi 全屏 TUI、两档模型与 500k 上下文窗口页脚示例](docs/assets/tui-overview.png)
 
 > 🧭 **导航**：[1. 快速开始](#1-快速开始) · [2. 核心机制](#2-核心机制) · [3. `settings.json` 拆解](#3-settingsjson-关键配置拆解) · [4. 子代理治理](#4-子代理治理) · [5. 全局工作约定](#5-全局工作约定) · [6. 选装配置](#6-选装配置) · [仓库结构](#仓库结构)
 >
@@ -22,11 +28,11 @@
 请阅读 https://github.com/Echokovo/pi-share 中的 README.md，按「1. 快速开始」的步骤 1、步骤 2 帮我安装扩展并落位配置。
 
 要求：
-1. 动手前先确认前提：`pi --version` ≥ 1.6.1，`git` 与 `npm` 可用。若 `~/.pi/agent` 下已有旧配置，先备份并展示 diff，不要直接覆盖。
+1. 动手前先确认前提：`pi --version` ≥ 1.10.0，`git` 与 `npm` 可用。若 `~/.pi/agent` 下已有旧配置，先备份并展示 diff，不要直接覆盖。
 2. 只安装 README 步骤 1 列出的扩展包，不要自行追加扩展或改动架构。
 3. 步骤 2「落地检查」中列出的「作者本机偏好」（`~/ws` 工作区约定、`gh`/`docker` 等本机工具与登录状态、WSL2/Docker 网络限制、PaddleOCR-VL、Chrome/Playwright 路径、飞书通知、Orca worker 模式、`terminal.images: "kitty"`、外观配色）不是每台机器都需要，逐条问我是否保留，不需要就删掉对应段落。
 4. 需要填写密钥（`DEEPSEEK_API_KEY`、`EXA_API_KEY`）、选择模型、修改飞书 `recipient`，或遇到任何分歧时，停下来问我，不要替我决定；密钥只写进你的 shell 配置文件，不要写进仓库。
-5. 落位后自检并汇报：`jq empty ~/.pi/agent/*.json` 是否通过；启动 pi 或 `/reload` 后扩展是否加载；`/model` 里能否选到廉价模型（若配了 `enabledModels`，需确认它已在白名单里）；`/context` 显示的窗口是否符合预期（未配置 `models.json` 时按模型默认窗口即可）。
+5. 落位后自检并汇报：`jq empty ~/.pi/agent/*.json` 是否通过；启动 pi 或 `/reload` 后扩展是否加载；`/model` 里能否选到廉价模型（若配了 `enabledModels`，需确认它已在白名单里）；`/session` 显示的窗口是否符合预期（未配置 `models.json` 时按模型默认窗口即可）。
 6. 不要执行 `git commit` / `git push`，也不要改动 `~/.pi/agent` 与当前项目之外的文件。
 ```
 
@@ -58,6 +64,15 @@ pi install git:github.com/Echokovo/pi-update-summary        # 升级时汇总变
 pi install npm:@ssk_dev/pi-subagents-lean         # 轻量多代理调度与 worktree 隔离
 pi install npm:@ssk_dev/pi-web-access-lean        # 网页检索与摘要工具
 ```
+
+其中 4 个由作者维护的扩展均提供独立说明文档与实机预览：
+
+| 扩展仓库 | 作用 |
+|---|---|
+| [pi-ssh-tools](https://github.com/Echokovo/pi-ssh-tools) | 显式 `/ssh` 远程文件/命令工具集，不替换本机工具 |
+| [pi-ask-channel-reminder](https://github.com/Echokovo/pi-ask-channel-reminder) | `ask_user_question` 超时未答时通过 `pi-channels` 推送提醒 |
+| [pi-update-summary](https://github.com/Echokovo/pi-update-summary) | 按需抓取待更新包的变更日志并由模型汇总 |
+| [pi-hide-hf](https://github.com/Echokovo/pi-hide-hf) | 存在 `HF_TOKEN` 时隐藏 HuggingFace 模型并禁用目录自动拉取 |
 
 ### 步骤 2：落位配置文件
 
@@ -101,15 +116,18 @@ export EXA_API_KEY="your-exa-key"  # 若不用 Exa，移除 web-search.json 中�
 配置完毕后，按以下三步快速自检：
 1. 校验 JSON 语法：`jq empty ~/.pi/agent/*.json`（无报错即通过）。
 2. 启动 `pi` 或在已有会话中执行 `/reload`，确认清单中的扩展正常加载。
-3. 在 `/model` 中确认廉价模型可用（若配了 `enabledModels` 须已加入白名单），用 `/context` 核对窗口大小（如需启用 500k 窗口截断，另按 [§2.2](#22-上下文预算声明窗口砍半) 配置 `models.json`）。
+3. 在 `/model` 中确认廉价模型可用（若配了 `enabledModels` 须已加入白名单），用 `/session` 核对窗口大小（如需启用 500k 窗口截断，另按 [§2.2](#22-上下文预算声明窗口砍半) 配置 `models.json`）。
 
 需要多会话后台常驻或思维/文风 Skills，见 [§6 选装配置](#6-选装配置)。
 
 ### 仓库结构
 
 ```text
-README.md              # 本说明文档
-docs/gemini.md         # 可选旁支：Antigravity CLI (agy) 配置说明
+README.md              # 中文说明文档（默认入口）
+README.en.md           # English documentation
+docs/
+├── assets/            # 架构图与 TUI 预览图
+└── gemini.md          # 可选旁支：Antigravity CLI (agy) 配置说明
 home/                  # 镜像 home 布局，落位即 cp 到 ~；不要在仓库根直接放 .pi/
 ├── .pi/agent/         # 对应 ~/.pi/agent/（只入库配置类文件，不含凭据与缓存）
 │   ├── settings.json  # 主配置：扩展清单 + 工具裁剪 + TUI + 插件参数
@@ -209,7 +227,7 @@ home/                  # 镜像 home 布局，落位即 cp 到 ~；不要在仓�
 ```
 
 - **`"treeFilterMode": "no-tools"` & `"hideThinkingBlock": true`**：默认不将工具执行详情展开到交互树中（如需临时查看全部，可在 `/tree` 中按 `ctrl+a`，或按 `ctrl+o` 循环切换过滤模式），同时折叠推理思考块。
-- **`"notices.cacheMisses": true` & `"cacheWarming": "idle"`**：开启缓存监控并在会话空闲时自动预热提示词缓存，降低重复计费；同组一并管理缓存预热、压缩花费与推理块丢失提示（Pi 1.6.1 起由旧的 `showCacheMissNotices` 拆分而来，旧键会自动迁移）。
+- **`"notices.cacheMisses": true` & `"cacheWarming": "idle"`**：开启缓存未命中提示（`cacheWarming` 自 Pi 1.6.1 起默认即 `idle`，此处显式写出便于对照），会话空闲时自动预热提示词缓存，降低重复计费；同组一并管理缓存预热、压缩花费与推理块丢失提示（Pi 1.6.1 起由旧的 `showCacheMissNotices` 拆分而来，旧键会自动迁移）。
 - **`"fullscreenExitOutput": "resume-hint"` & `"fullscreenScrollbar": "always"`**：退出全屏时打印恢复会话命令，方便接续；滚动条常驻显示以便感知当前历史位置。
 - **视图补位扩展**（负责“历史如何折叠/展示”，与 `treeFilterMode` 互不替代）：
   - `@luan.sh/pi-collapse-transcript`：把连续的工具活动折叠成可展开分组。
@@ -263,10 +281,11 @@ home/                  # 镜像 home 布局，落位即 cp 到 ~；不要在仓�
 
 1. **`Explore.md`（只读探索）**
    - 仅开放 `read`、`bash`、`grep`、`find`、`ls`。
+   - `bash` 仍能重定向写文件：只读靠 `prompt_mode: replace` 的提示词约束，不是沙箱。
    - 通过 `exclude_extensions` 剔除 ssh、ask、记忆系统等无关扩展，降低单次启动体积。
    - 使用 `prompt_mode: replace`，替换为独立分析器提示词。
 2. **`general-purpose.md`（通用子代理）**
-   - 使用 `prompt_mode: append`，保留基础逻辑并叠加 worker 约束：屏蔽全局 `AGENTS.md` 中面向主会话的分工调度、交付自省与飞书通知要求，直接向主会话返回精炼结论。
+   - 使用 `prompt_mode: append`，保留基础逻辑并叠加 worker 约束：按章节名屏蔽全局 `AGENTS.md` 中「运行模式与工具触发」里主会话/子代理分工与飞书通知条目，直接向主会话返回精炼结论。`AGENTS.md` 改章节标题时需同步该文件，否则屏蔽失效。
    - 通过 `disallowed_tools` 禁止 `subagent`、`notify` 及 `copy`/`move` 等文件整理工具。
 3. **`Plan.md`**
    - 设置 `enabled: false`。核心规划保留在主会话中由主模型完成，避免多代理分叉发散。
@@ -274,6 +293,7 @@ home/                  # 镜像 home 布局，落位即 cp 到 ~；不要在仓�
 **系统级并发隔离（`subagents.json`）**：
 - `"worktreeIsolation": true`：支持按需启用 Git worktree 隔离（调用时传 `isolation: "worktree"` 或在子代理 frontmatter 中声明，默认仍在当前工作树运行），便于多任务并发修改互不干扰。
 - `"maxSubagentDepth": 1` & `"fallbackSubagent": "none"`：禁止代理嵌套调用与隐式回退。
+- `"scopeModels": true`：子代理只能使用 `enabledModels` 白名单内的模型，白名单外的模型会直接拒派。
 
 ---
 
@@ -282,7 +302,7 @@ home/                  # 镜像 home 布局，落位即 cp 到 ~；不要在仓�
 位于 `home/.pi/agent/AGENTS.md`（落位至 `~/.pi/agent/AGENTS.md`），对本机所有 pi 进程生效；项目级 `AGENTS.md` 优先级更高，全局配置聚焦具体可执行的防错纪律与工具触发条件。完整正文见 [`home/.pi/agent/AGENTS.md`](home/.pi/agent/AGENTS.md)，核心骨架如下：
 
 - **硬边界与排错纪律**：先读代码、实跑命令再下结论；守住任务范围与无关改动、测试断言、机密隔离三条红线；排错连续三次未果即停并列出可疑假设。
-- **高风险操作确认**：独立会话下，`git push` / `commit`、`git reset --hard/clean/rebase`、`gh pr/merge/close/release`、引入新依赖、改 Schema、ssh 远程变更与 `sudo` 均需确认（Orca worker 模式下由任务指令与协调者 `ask` 覆盖）。
+- **高风险操作确认**：独立会话下，`git push` / `commit`、`git reset --hard/clean/rebase`、`gh pr/merge/close/release` 与 `sudo` 均需确认（Orca worker 模式下由任务指令与协调者 `ask` 覆盖）。
 - **子代理与运行模式**：主会话处理单点读写与小改动，仅广度只读检索（>3 文件）派 `Explore`、大输出或大批量改造派 `general-purpose`；同时约定 Orca worker 模式、压缩记忆 `recall` 与飞书通知触发条件。
 - **交付口径**：工程交付强制附「验证」（实跑命令与结果，未运行则明写），仅在存在未覆盖边界或关键取舍时补「遗留/假设」，纯问答与讨论免附。
 - **本机偏好**：见步骤 2 的[落地检查](#落地检查)，不需要可整段删除。
@@ -300,7 +320,7 @@ Skills 独立于配置目录，由 `skills` CLI 统一管理并落位至 `~/.age
 npx skills add mattpocock/skills -g -s grilling
 npx skills add mattpocock/skills -g -s grill-me
 npx skills add mattpocock/skills -g -s grill-with-docs
-npx skills add mattpocock/skills -g -s domain-modeling  # grill-with-docs 会调用它，缺了只能跑一半
+npx skills add mattpocock/skills -g -s domain-modeling  # grill-with-docs 会同时调用 grilling 与它，缺任一都只能跑一半
 
 # 文档工程规范组：对齐主流技术文档风格（编写 README / API / 交互报错时启用）
 npx skills add Neeeophytee/agent-stylebooks -g -s github-docs

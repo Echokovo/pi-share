@@ -1,5 +1,6 @@
 # 本机发布口径待办，不对外发布（只匹配仓库根，勿影响 home/.pi/agent/AGENTS.md）
 /AGENTS.md
+/LOCAL.md
 
 # Orca 客户端在仓库里建的元数据目录
 /.orca/

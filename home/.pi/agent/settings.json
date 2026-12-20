@@ -25,11 +25,8 @@
   ],
   "autocompleteMaxVisible": 20,
   "collapseChangelog": true,
-  "tuiMode": "fullscreen",
   "fullscreenExitOutput": "resume-hint",
-  "fullscreenScrollbar": "always",
   "notices": {
-    "cacheMisses": true,
     "cacheWarming": true,
     "compactionCosts": true,
     "reasoningDrops": true
@@ -37,33 +34,24 @@
   "hideThinkingBlock": true,
   "treeFilterMode": "no-tools",
   "defaultThinkingLevel": "high",
-  "showHardwareCursor": false,
-  "editorPaddingX": 0,
   "outputPad": 0,
   "quietStartup": "header",
-  "transport": "auto",
-  "cacheWarming": "idle",
   "markdown": {
     "codeBlockIndent": ""
   },
   "terminal": {
-    "showTerminalProgress": false,
-    "showImages": true,
-    "imageWidthCells": 60,
+    "showTerminalProgress": true,
     "images": "kitty"
   },
   "tokenSpeed": {
     "display": "stats",
     "formatDuration": true,
     "icon": "",
-    "slidingWindow": 1000,
-    "endTpsBehavior": "average",
     "displayColors": {
       "count": "#00ff88",
       "elapsed": "#ffaa00",
       "ttft": "#44ddff"
-    },
-    "updateInterval": 0
+    }
   },
   "observational-memory": {
     "observeAfterTokens": 25000,
@@ -72,14 +60,12 @@
     "observerChunkMaxTokens": 120000,
     "compactAfterTokensMode": "ratio",
     "compactAfterTokensRatio": 0.4,
-    "observationsPoolMaxTokens": 20000,
-    "observationsPoolTargetTokens": 10000,
     "model": {
       "provider": "deepseek",
       "id": "deepseek-flash",
       "thinking": "off"
     },
-    "debugLog": true
+    "showWorkerNotifications": false
   },
   "pi-channels": {
     "adapters": {
@@ -93,20 +79,6 @@
         "adapter": "feishu",
         "recipient": "oc_REPLACE_WITH_YOUR_OWN_CHAT_ID"
       }
-    },
-    "bridge": {
-      "enabled": false
     }
-  },
-  "pi-ask-reminder": {
-    "enabled": true,
-    "route": "ops",
-    "afterMs": 180000,
-    "afterActivityMs": 360000,
-    "resetOnActivity": true,
-    "repeatMs": 0,
-    "maxReminders": 1,
-    "includeDescriptions": false,
-    "maxChars": 1500
   }
 }

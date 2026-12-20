@@ -1,8 +1,8 @@
 # agy（Antigravity CLI）侧配置
 
-> ← 返回主文档：[README.md](../README.md)
+> ← 返回主文档：[README.md](../README.md#4-agy方案讨论与调度)
 
-`home/.gemini/` 镜像 `~/.gemini/`，是本仓库的**可选旁支**——与 `home/.pi/agent/` 同仓维护，规则中包含部分作者本机环境偏好（如工作区目录、WSL2 Docker 网络约定）。不使用 agy 的读者可直接忽略或删除该目录。
+agy 在工作流中负责**方案讨论与任务调度**：讨论定稿后经 Orca 派发 pi worker 执行并验收（调度闭环见主文档 §5）。`home/.gemini/` 镜像 `~/.gemini/`，与 `home/.pi/agent/` 同仓维护，规则中包含部分作者本机环境偏好（如工作区目录、WSL2 Docker 网络约定）。只用 pi 的读者可直接忽略或删除该目录。
 
 ## 文件与落位
 
@@ -11,7 +11,7 @@
 | [`home/.gemini/GEMINI.md`](../home/.gemini/GEMINI.md) | `~/.gemini/GEMINI.md` | 全局规则唯一实体。其余三个候选路径（`~/.gemini/AGENTS.md`、`~/.gemini/config/{AGENTS,GEMINI}.md`）不要同时放置文件——agy 按解析路径去重，两份实体会被注入两遍。 |
 | [`home/.gemini/config/config.json`](../home/.gemini/config/config.json) | `~/.gemini/config/config.json` | 启用 `agy-fast`、禁用内置 `swarm` 插件；`config/plugins/agy-fast/` 插件本体不入库，需单独安装。 |
 | [`home/.gemini/config/agents/lean.md`](../home/.gemini/config/agents/lean.md) | `~/.gemini/config/agents/lean.md` | 精简主 agent：仅保留 frontmatter 与 7 个基础工具白名单，去掉 swarm、workflow、子代理与浏览器等工具。通过 `agy --agent lean` 按需启用，不影响默认 `agy`。 |
-| ——（不入库） | `~/.gemini/config/skills/` | agy 专属 skills（如 `orchestration`、`orca-cli`、[`gemini-frontend-design`](https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design) 及文风类 skill）。第三方文本不随仓库分发，下方 `cp` 不会覆盖此目录；安装后手动移入即可（与 pi 的隔离见文末）。 |
+| ——（不入库） | `~/.gemini/config/skills/` | agy 专属 skills：`orca-cli`、`orchestration`、`google-developer-docs`、`microsoft-writing-style` 常驻，[`gemini-frontend-design`](https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design)、`code-review-and-quality` 手动触发。第三方文本不随仓库分发，下方 `cp` 不会覆盖此目录；安装后手动移入即可（与 pi 的隔离见文末）。 |
 
 ## 上下文精简策略
 
@@ -26,7 +26,7 @@
 
 ## 部署
 
-在仓库根目录执行（未克隆可先 `git clone https://github.com/Echokovo/pi-share.git && cd pi-share`）：
+在仓库根目录执行（未克隆可先 `git clone https://github.com/Echokovo/pi-share.git && cd pi-share`）。以下默认命令以 bash（Linux / WSL2 / macOS）为例：
 
 ```bash
 mkdir -p ~/.gemini/config
@@ -34,9 +34,24 @@ cp home/.gemini/GEMINI.md ~/.gemini/GEMINI.md
 cp -r home/.gemini/config/. ~/.gemini/config/   # 覆盖 config.json 与 agents/lean.md，不含 skills/
 ```
 
+<details>
+<summary>🪟 <strong>Windows 原生（PowerShell）等效命令</strong></summary>
+
+在 Windows 上，`~/.gemini/` 对应 `%USERPROFILE%\.gemini\`（PowerShell 中为 `$HOME\.gemini\`）：
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.gemini\config" | Out-Null
+Copy-Item -Force home\.gemini\GEMINI.md "$HOME\.gemini\GEMINI.md"
+Copy-Item -Recurse -Force home\.gemini\config\* "$HOME\.gemini\config\"
+```
+
+> Windows 未开启「开发者模式」时创建符号链接需要管理员权限，直接复制即可。
+
+</details>
+
 > `config.json` 中启用了 `agy-fast`，但 `config/plugins/agy-fast/` 插件本体不入库，需先按插件说明单独安装；未安装时该启用项无对应插件。
 
-若希望后续修改仓库规则即时生效，可将 `GEMINI.md` 改为符号链接（代价：仓库移动或删除后会静默断链）：
+若希望后续修改仓库规则即时生效（Linux / macOS / WSL2），可将 `GEMINI.md` 改为符号链接（代价：仓库移动或删除后会静默断链）：
 
 ```bash
 ln -sfn "$PWD/home/.gemini/GEMINI.md" ~/.gemini/GEMINI.md
@@ -44,12 +59,13 @@ ln -sfn "$PWD/home/.gemini/GEMINI.md" ~/.gemini/GEMINI.md
 
 ### 落地检查
 
-[`home/.gemini/GEMINI.md`](../home/.gemini/GEMINI.md) 末尾「本机环境与约定」包含以下本机偏好，按需修改或整段删除即可：
+[`home/.gemini/GEMINI.md`](../home/.gemini/GEMINI.md) 是作者本机真实使用的规则文件，末尾「本机环境与约定」包含以下作者本机特有项；**非 WSL、全套 Windows、macOS 或未安装对应工具的机器，请整条删除或改成本机等效约定**：
 
-- `~/ws` 项目目录与 `/tmp/agy/` 临时目录约定。
-- WSL2 Docker 的 `networkingMode=Mirrored` 网络限制（默认改走 `--network host`）。
-- 系统 Chrome `/usr/bin/google-chrome` 与全局 `playwright` CLI 路径（浏览器自动化用）。
-- Orca 派发 worker 未指定 agent 时默认 `--agent pi`（不用 Orca 可删）。
+- **目录约定**：`~/ws` 项目目录与 `/tmp/agy/` 临时目录约定（Windows 原生无 `/tmp/` 习惯路径）。
+- **本机工具与账号**：`docker` / `docker compose`、PaddleOCR-VL（`~/PaddleOCR`）、系统 Chrome `/usr/bin/google-chrome`、全局 `playwright` CLI、`gh`（已登录 `Echokovo`）。
+- **WSL2 Docker 网络限制**：`networkingMode=Mirrored` 下强制 `--network host`（**纯 Linux / macOS / Windows Docker Desktop 用户请务必删除**，否则会影响容器网络行为）。
+- **权限与沙箱**：`sudo` 未开 `NOPASSWD` 的说明（Windows 原生无 `sudo`）。
+- **Orca 派发与私有模型名**：默认 `--agent pi`（不用 Orca 可整条删除）；其中审核 worker 示例附带的 `--model gpt/gpt-6.3-astra` 为作者本机私有模型 ID，使用前请替换为自己可用的模型或去掉 `--model`。
 
 ## 选装状态栏：`agy-powerline`
 
@@ -63,6 +79,6 @@ npx agy-powerline configure  # 后续随时打开 TUI 调整主题与显示项
 ## 与 pi 侧的边界
 
 - **共用部分**：各项目根目录的 `AGENTS.md`。
-- **skills 隔离**：`~/.agents/skills/` 是 pi 与 agy 都会读取的通用目录。agy 专属 skill 放入 `~/.gemini/config/skills/`（见上表），`~/.agents/skills/` 只放通用 skill 或留空，避免 agy 专属 description 进入 pi 上下文；本机保持留空，agy 使用内建 `/grill-me`。
+- **skills 隔离**：`~/.agents/skills/` 是 pi 与 agy 都会读取的通用目录。agy 专属 skill 放入 `~/.gemini/config/skills/`（见上表），`~/.agents/skills/` 只放通用 skill 或留空，避免 agy 专属 description 进入 pi 上下文；作者环境保持留空，agy 使用内建 `/grill-me`。
 - **各自独立**：`~/.pi/agent/` 中的扩展、模型覆盖、子代理与观测记忆不往 agy 迁移；agy 侧也不接入 pi 的自建端点。
 - **不入库的运行时文件**：`~/.gemini/antigravity-cli/`（二进制与运行状态）、`~/.gemini/config/mcp_config.json`、`~/.gemini/config/plugins/`（第三方插件本体，如 `agy-fast`），以及由 Orca 客户端自动投放维护的 `~/.gemini/config/hooks.json`。

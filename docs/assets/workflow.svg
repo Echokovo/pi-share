@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="920" height="380" role="img" aria-label="pi-share 工作流：Orca 托管运行，agy 讨论方案与调度，pi 执行小任务并接受派发">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#11131e"/>
+      <stop offset="100%" stop-color="#181b2c"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#253459"/>
+      <stop offset="100%" stop-color="#1d2845"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d3832"/>
+      <stop offset="100%" stop-color="#182d29"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7f849c"/>
+    </marker>
+    <marker id="arrowY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f9e2af"/>
+    </marker>
+    <style>
+      .t { font-family: "Ubuntu Sans", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif; }
+      .m { font-family: "Ubuntu Sans Mono", "Noto Sans Mono CJK SC", monospace; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="380" rx="14" fill="url(#bg)" stroke="#313244" stroke-width="1.2"/>
+
+  <text x="28" y="34" fill="#89b4fa" font-size="14" font-weight="700" class="t">AI 编码工作流 · Orca 托管运行，agy 讨论与调度，pi 执行</text>
+
+  <!-- User -->
+  <rect x="28" y="140" width="96" height="84" rx="10" fill="#1e2030" stroke="#bac2de88" stroke-width="1.2"/>
+  <text x="76" y="178" fill="#cdd6f4" font-size="16" font-weight="700" text-anchor="middle" class="t">我</text>
+  <text x="76" y="200" fill="#9399b2" font-size="10.5" text-anchor="middle" class="t">桌面端 / 浏览器 / 手机</text>
+
+  <!-- Orca container -->
+  <rect x="172" y="52" width="720" height="280" rx="12" fill="#cba6f70d" stroke="#cba6f7" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="192" y="76" fill="#cba6f7" font-size="13" font-weight="700" class="t">Orca 运行时 · 本地桌面 / 服务端</text>
+  <text x="872" y="76" fill="#9399b2" font-size="11" text-anchor="end" class="t">多会话常驻 · worktree 托管 · 跨 agent 编排</text>
+
+  <!-- agy -->
+  <rect x="196" y="94" width="262" height="112" rx="10" fill="url(#blueGrad)" stroke="#89b4fa" stroke-width="1.2"/>
+  <rect x="210" y="106" width="60" height="20" rx="10" fill="#89b4fa26" stroke="#89b4fa88"/>
+  <text x="240" y="120" fill="#89b4fa" font-size="11" font-weight="700" text-anchor="middle" class="t">调度者</text>
+  <text x="280" y="121" fill="#cdd6f4" font-size="13.5" font-weight="700" class="t">agy</text>
+  <text x="210" y="148" fill="#bac2de" font-size="12" class="t">• 讨论方案、拆分任务</text>
+  <text x="210" y="168" fill="#bac2de" font-size="12" class="t">• 汇总与验收 worker 结果</text>
+  <text x="210" y="192" fill="#9399b2" font-size="11" class="m">orchestration / orca-cli</text>
+
+  <!-- pi worker -->
+  <rect x="610" y="94" width="262" height="112" rx="10" fill="url(#greenGrad)" stroke="#a6e3a1" stroke-width="1.2"/>
+  <rect x="624" y="106" width="64" height="20" rx="10" fill="#a6e3a126" stroke="#a6e3a188"/>
+  <text x="656" y="120" fill="#a6e3a1" font-size="11" font-weight="700" text-anchor="middle" class="t">worker</text>
+  <text x="698" y="121" fill="#cdd6f4" font-size="13.5" font-weight="700" class="t">pi</text>
+  <text x="624" y="148" fill="#bac2de" font-size="12" class="t">• 执行 agy 派发的任务</text>
+  <text x="624" y="168" fill="#bac2de" font-size="12" class="t">• 阻塞时经 ask 询问协调者</text>
+  <text x="624" y="192" fill="#9399b2" font-size="11" class="m">You are a dispatched worker</text>
+
+  <!-- agy <-> worker -->
+  <path d="M 458 134 L 604 134" stroke="#7f849c" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+  <text x="534" y="126" fill="#bac2de" font-size="11.5" text-anchor="middle" class="t">派发任务</text>
+  <path d="M 610 170 L 464 170" stroke="#7f849c" stroke-width="1.4" fill="none" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <text x="534" y="188" fill="#bac2de" font-size="11.5" text-anchor="middle" class="t">ask / 完成汇报</text>
+
+  <!-- pi standalone -->
+  <rect x="610" y="224" width="262" height="92" rx="10" fill="url(#greenGrad)" stroke="#a6e3a166" stroke-width="1.2"/>
+  <rect x="624" y="236" width="72" height="20" rx="10" fill="#a6e3a126" stroke="#a6e3a188"/>
+  <text x="660" y="250" fill="#a6e3a1" font-size="11" font-weight="700" text-anchor="middle" class="t">独立会话</text>
+  <text x="706" y="251" fill="#cdd6f4" font-size="13.5" font-weight="700" class="t">pi</text>
+  <text x="624" y="278" fill="#bac2de" font-size="12" class="t">• 工作量较小的日常任务</text>
+  <text x="624" y="302" fill="#9399b2" font-size="11" class="m">ask_user_question · notify</text>
+
+  <!-- user -> agy -->
+  <path d="M 124 160 L 190 160" stroke="#7f849c" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+  <text x="127" y="152" fill="#bac2de" font-size="10.5" class="t">讨论方案</text>
+
+  <!-- user -> pi standalone -->
+  <path d="M 124 204 L 148 204 L 148 258 L 604 258" stroke="#7f849c" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+  <text x="380" y="250" fill="#bac2de" font-size="11.5" text-anchor="middle" class="t">直接对话</text>
+
+  <!-- feishu notify -->
+  <path d="M 610 300 L 76 300 L 76 230" stroke="#f9e2af" stroke-width="1.4" fill="none" stroke-dasharray="4 3" marker-end="url(#arrowY)"/>
+  <text x="380" y="292" fill="#f9e2af" font-size="11.5" text-anchor="middle" class="t">飞书通知（长任务结束 / 提问超时）</text>
+
+  <text x="28" y="360" fill="#9399b2" font-size="11" class="t">pi 可单独落位使用；agy 与 Orca 按需接入</text>
+  <text x="892" y="360" fill="#6c7086" font-size="10.5" text-anchor="end" class="m">github.com/Echokovo/pi-share</text>
+</svg>

@@ -41,7 +41,7 @@
   },
   "terminal": {
     "showTerminalProgress": true,
-    "images": "kitty"
+    "images": "auto"
   },
   "tokenSpeed": {
     "display": "stats",

@@ -1,5 +1,8 @@
 {
   "plugins": {
+    "agy-fast": {
+      "enabled": true
+    },
     "swarm": {
       "enabled": false
     }

@@ -25,8 +25,8 @@
 
 ## 运行模式与工具触发
 
-- **子代理**：默认由主会话处理单点读写、小改动、需求澄清（`ask_user_question`）与最终验收；仅在需读 >3 文件的广度只读检索时派 `Explore`，仅在日志/测试/OCR 等大输出或边界清晰的大批量改造时派 `general-purpose`。
-- **子代理并发与隔离**：仅对文件所有权不重叠的任务并行；顶层主会话确需并发写同一仓库时才传 `input: '{"isolation": "worktree"}'`（**Orca worker 模式禁用 `worktree`，且不并发派多个写子代理**）。
+- **子代理**：默认由主会话（当前会话）处理单点读写、小改动、用户需求澄清（`ask_user_question`）与最终验收；需读较多文件的广度只读检索时可以派 `Explore`，在日志/测试/OCR等大输出或边界清晰的大批量改造时可以派 `general-purpose`。
+- **子代理并发与隔离**：对文件所有权不重叠的任务并行；需并发写同一仓库时才传 `input: '{"isolation": "worktree"}'`（**Orca worker 模式禁用 `worktree`**）。
 - **Orca worker 模式**（prompt 前导含 "You are a dispatched worker" 及 Task / Dispatch ID）：协调者是另一会话的 agent，用户不在当前会话。
   - 任务指令已授权范围内的改动直接执行；遇到阻塞或范围外决策时，按前导 `=== CLI COMMANDS ===` 通过 `ask` 询问协调者，**不调用 `notify` 或 `ask_user_question`**。
   - 前导命令为权威口径，前导未列出的 `orca orchestration` 子命令不要自行尝试。

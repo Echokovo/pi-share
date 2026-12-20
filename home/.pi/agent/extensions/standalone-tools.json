@@ -1,0 +1,5 @@
+{
+  "tools": ["ask_user_question"],
+  "imageTools": ["read"],
+  "expand": true
+}

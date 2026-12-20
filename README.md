@@ -30,9 +30,9 @@
 要求：
 1. 动手前先确认前提：`pi --version` ≥ 1.10.0，`git` 与 `npm` 可用。若 `~/.pi/agent` 下已有旧配置，先备份并展示 diff，不要直接覆盖。
 2. 只安装 README 步骤 1 列出的扩展包，不要自行追加扩展或改动架构。
-3. 步骤 2「落地检查」中列出的「作者本机偏好」（`~/ws` 工作区约定、`gh`/`docker` 等本机工具与登录状态、WSL2/Docker 网络限制、PaddleOCR-VL、Chrome/Playwright 路径、飞书通知、Orca worker 模式、`terminal.images: "kitty"`、外观配色）不是每台机器都需要，逐条问我是否保留，不需要就删掉对应段落。
+3. 步骤 2「落地检查」中列出的「作者本机偏好」不是每台机器都需要，逐条问我是否保留，不需要就删掉对应段落。
 4. 需要填写密钥（`DEEPSEEK_API_KEY`、`EXA_API_KEY`）、选择模型、修改飞书 `recipient`，或遇到任何分歧时，停下来问我，不要替我决定；密钥只写进你的 shell 配置文件，不要写进仓库。
-5. 落位后自检并汇报：`jq empty ~/.pi/agent/*.json` 是否通过；启动 pi 或 `/reload` 后扩展是否加载；`/model` 里能否选到廉价模型（若配了 `enabledModels`，需确认它已在白名单里）；`/session` 显示的窗口是否符合预期（未配置 `models.json` 时按模型默认窗口即可）。
+5. 落位后按步骤 3 末尾的三步自检逐项核对并汇报结果。
 6. 不要执行 `git commit` / `git push`，也不要改动 `~/.pi/agent` 与当前项目之外的文件。
 ```
 
@@ -134,10 +134,11 @@ home/                  # 镜像 home 布局，落位即 cp 到 ~；不要在仓�
 │   ├── subagents.json # 子代理隔离与并发策略（worktree 隔离、禁止套娃）
 │   ├── web-search.json # web_access 路由与摘要模型配置
 │   ├── AGENTS.md      # 全局工作约定（每次会话默认注入上下文）
+│   ├── extensions/    # 两个与 pi-collapse-transcript 配套的本地扩展
 │   └── agents/        # 自定义子代理（Explore / general-purpose / Plan）
 └── .gemini/           # 可选旁支：agy 规则与配置，对应 ~/.gemini/；不用可整目录删（详见 docs/gemini.md）
     ├── GEMINI.md      # 全局规则
-    └── config/        # config.json（禁 swarm）、agents/lean.md
+    └── config/        # config.json（禁 swarm、启用 agy-fast）、agents/lean.md
 ```
 
 ---
@@ -219,18 +220,18 @@ home/                  # 镜像 home 布局，落位即 cp 到 ~；不要在仓�
 "hideThinkingBlock": true,
 "collapseChangelog": true,
 "quietStartup": "header",
-"cacheWarming": "idle",
-"notices": { "cacheMisses": true, "cacheWarming": true, "compactionCosts": true, "reasoningDrops": true },
-"tuiMode": "fullscreen",
-"fullscreenExitOutput": "resume-hint",
-"fullscreenScrollbar": "always"
+"notices": { "cacheWarming": true, "compactionCosts": true, "reasoningDrops": true },
+"fullscreenExitOutput": "resume-hint"
 ```
 
+> 示例仅列非默认项；未列出的键沿用 Pi 默认值（如 `tuiMode: "fullscreen"`、`fullscreenScrollbar: "auto"`、`cacheWarming: "idle"`、`fullscreenCopyOnSelect: true`、`enableSkillCommands: true`）。
+
 - **`"treeFilterMode": "no-tools"` & `"hideThinkingBlock": true`**：默认不将工具执行详情展开到交互树中（如需临时查看全部，可在 `/tree` 中按 `ctrl+a`，或按 `ctrl+o` 循环切换过滤模式），同时折叠推理思考块。
-- **`"notices.cacheMisses": true` & `"cacheWarming": "idle"`**：开启缓存未命中提示（`cacheWarming` 自 Pi 1.6.1 起默认即 `idle`，此处显式写出便于对照），会话空闲时自动预热提示词缓存，降低重复计费；同组一并管理缓存预热、压缩花费与推理块丢失提示（Pi 1.6.1 起由旧的 `showCacheMissNotices` 拆分而来，旧键会自动迁移）。
-- **`"fullscreenExitOutput": "resume-hint"` & `"fullscreenScrollbar": "always"`**：退出全屏时打印恢复会话命令，方便接续；滚动条常驻显示以便感知当前历史位置。
+- **`notices`**：三项默认均为 `false`，此处全部开启以提示缓存预热花费、压缩花费与推理块丢失。
+- **`"fullscreenExitOutput": "resume-hint"`**：退出全屏时打印恢复会话命令，方便接续。
 - **视图补位扩展**（负责“历史如何折叠/展示”，与 `treeFilterMode` 互不替代）：
   - `@luan.sh/pi-collapse-transcript`：把连续的工具活动折叠成可展开分组。
+  - 随仓库附带的配套本地扩展（`home/.pi/agent/extensions/`）：`pi-libtui-appearance.ts` 改写 libtui 外观；`standalone-tools.ts` + `standalone-tools.json` 让指定工具及结果含图片的 `read` 调用脱离折叠组单独渲染。二者绑定 `pi-collapse-transcript` 内部结构，卸载该包时需一并删除。
 
 ### 记忆调度（pi-observational-memory）
 
@@ -239,39 +240,30 @@ home/                  # 镜像 home 布局，落位即 cp 到 ~；不要在仓�
 "reflectAfterTokens": 50000,
 "compactAfterTokensMode": "ratio",
 "compactAfterTokensRatio": 0.4,
-"observationsPoolMaxTokens": 20000,
-"observationsPoolTargetTokens": 10000,
 "observerChunkMaxTokens": 120000,
 "agentMaxTurns": 8,
 "model": { "provider": "deepseek", "id": "deepseek-flash", "thinking": "off" },
-"debugLog": true
+"showWorkerNotifications": false
 ```
 
 - 25k token 触发一次即时观察，50k token 触发阶段反思。
 - 达到上下文截断阈值（按 [§2.2](#22-上下文预算声明窗口砍半) 的 500k 窗口计，约 200k）时触发压缩，压缩后保留约 10k token 的高价值观察池。
 - `model` 显式绑定低成本 Flash 模型（见 [§2.1](#21-便宜模型分流)），避免后台提炼消耗主预算。
-- `debugLog: true` 会在 `~/.pi/agent/observational-memory/debug/` 保留跟踪日志以便排查压缩质量；若介意磁盘占用可设为 `false`。
+- `debugLog` 默认 `false`（示例未显式写出）；`showWorkerNotifications` 默认 `true`，此处设为 `false` 关闭工作通知。排查压缩质量时可把 `debugLog` 设为 `true`，日志写到 `~/.pi/agent/observational-memory/debug/`。
+- 观察池上限 / 目标使用默认值（20k / 10k），示例未显式写出。
 
 ### 运维告警与异步通知
 
 ```json
 "pi-channels": {
   "adapters": { "feishu": { "type": "feishu", "eventMode": "off" } },
-  "routes": { "ops": { "adapter": "feishu", "recipient": "oc_REPLACE_WITH_YOUR_OWN_CHAT_ID" } },
-  "bridge": { "enabled": false }
-},
-"pi-ask-reminder": {
-  "enabled": true,
-  "route": "ops",
-  "afterMs": 180000,
-  "afterActivityMs": 360000,
-  "resetOnActivity": true,
-  "maxReminders": 1
+  "routes": { "ops": { "adapter": "feishu", "recipient": "oc_REPLACE_WITH_YOUR_OWN_CHAT_ID" } }
 }
 ```
 
 - **单向输出（`eventMode: "off"`）**：仅向外推送长任务完成或挂起提问通知，不接收入站消息，防止外部消息触发本地操作。飞书适配器本身的应用凭据不写入 `settings.json`，需另按 `@amaster.ai/pi-channels` 文档配置。
 - **超时防死锁**：交互提问（`ask_user_question`）挂起 3 分钟且终端无按键时，自动向移动端推送提醒；若等待期间有按键输入则顺延至 6 分钟（`afterActivityMs` 默认 `2 × afterMs`），将 `resetOnActivity` 设为 `false` 可切回纯计时模式。
+- `pi-ask-reminder` 未配置时默认启用（`enabled: true`、`route: "ops"`、`afterMs: 180000`、`repeatMs: 0`、`maxReminders: 1`、`includeDescriptions: false`、`maxChars: 1500`），示例不再重复默认值；不需要提醒时把 `enabled` 设为 `false`。
 
 ---
 
@@ -281,17 +273,16 @@ home/                  # 镜像 home 布局，落位即 cp 到 ~；不要在仓�
 
 1. **`Explore.md`（只读探索）**
    - 仅开放 `read`、`bash`、`grep`、`find`、`ls`。
-   - `bash` 仍能重定向写文件：只读靠 `prompt_mode: replace` 的提示词约束，不是沙箱。
-   - 通过 `exclude_extensions` 剔除 ssh、ask、记忆系统等无关扩展，降低单次启动体积。
-   - 使用 `prompt_mode: replace`，替换为独立分析器提示词。
+   - 使用 `prompt_mode: replace`，替换为独立分析器提示词；`bash` 仍能重定向写文件，只读靠提示词约束，不是沙箱。
+   - 通过 `exclude_extensions` 剔除 ssh、ask、记忆系统、网页检索等无关扩展，降低单次启动体积。
 2. **`general-purpose.md`（通用子代理）**
    - 使用 `prompt_mode: append`，保留基础逻辑并叠加 worker 约束：按章节名屏蔽全局 `AGENTS.md` 中「运行模式与工具触发」里主会话/子代理分工与飞书通知条目，直接向主会话返回精炼结论。`AGENTS.md` 改章节标题时需同步该文件，否则屏蔽失效。
-   - 通过 `disallowed_tools` 禁止 `subagent`、`notify` 及 `copy`/`move` 等文件整理工具。
+   - 通过 `disallowed_tools` 禁止 `subagent`、`notify` 及 `copy`/`move` 等文件整理工具；通过 `exclude_extensions` 排除 ssh、ask 与记忆系统等无关扩展。
 3. **`Plan.md`**
    - 设置 `enabled: false`。核心规划保留在主会话中由主模型完成，避免多代理分叉发散。
 
 **系统级并发隔离（`subagents.json`）**：
-- `"worktreeIsolation": true`：支持按需启用 Git worktree 隔离（调用时传 `isolation: "worktree"` 或在子代理 frontmatter 中声明，默认仍在当前工作树运行），便于多任务并发修改互不干扰。
+- `worktreeIsolation`（默认 `true`）：支持按需启用 Git worktree 隔离（调用时传 `isolation: "worktree"` 或在子代理 frontmatter 中声明，默认仍在当前工作树运行），便于多任务并发修改互不干扰。
 - `"maxSubagentDepth": 1` & `"fallbackSubagent": "none"`：禁止代理嵌套调用与隐式回退。
 - `"scopeModels": true`：子代理只能使用 `enabledModels` 白名单内的模型，白名单外的模型会直接拒派。
 
@@ -328,7 +319,7 @@ npx skills add Neeeophytee/agent-stylebooks -g -s google-developer-docs
 npx skills add Neeeophytee/agent-stylebooks -g -s microsoft-writing-style
 ```
 
-- 仅使用 agy（Antigravity CLI）时，`grill-me` / `grill-with-docs` / `grilling` / `domain-modeling` 这四个可以不装：agy 内建 `/grill-me` 斜杠命令（一次一问、先查代码库），且与同名 skill 冲突时内建优先。
+- 仅使用 agy（Antigravity CLI）时，`grill-me` / `grill-with-docs` / `grilling` / `domain-modeling` 这四个可以不装：agy 内建 `/grill-me` 斜杠命令（一次一问、先查代码库），且与同名 skill 冲突时内建优先；pi 侧同样可以不安装这些 skill，`~/.agents/skills/` 保持留空不影响配置生效。
 - 同时使用 pi 与 agy 时，若需避免 agy 专属 skill（如 `orchestration`、`orca-cli`）暴露给 pi，可参考 [`docs/gemini.md`](docs/gemini.md) 做目录隔离。
 - **常用命令**：`npx skills ls -g` 查看列表，`npx skills update -g` 同步上游更新；日常按需自动触发，也可通过 `/skill:<name>` 强制载入。
 
@@ -396,7 +387,7 @@ orca-ide pair --address 127.0.0.1 --json | jq -r .result.webClientUrl
 
 </details>
 
-**Windows 侧**：任意 Chromium 内核浏览器均可。最省事的是用系统 Chrome / Edge 的**日常 profile 开普通标签页**，地址固定为 `http://127.0.0.1:6768/web-index.html`（首次用带 `#` 的配对链接打开一次即完成配对，之后用不带 `#` 的地址即可）。代价是与日常浏览数据共用同一个 profile：清「Cookie 及其他网站数据」会把配对凭据一起带走，需要重新配对，`Ctrl+W`/`Ctrl+T` 也可能被浏览器自身接管。
+**Windows 侧**：任意 Chromium 内核浏览器均可。最省事的是用系统 Chrome / Edge 的**日常 profile 开普通标签页**，地址固定为 `http://127.0.0.1:6768/web-index.html`（配对方式见上方展开段）。代价是与日常浏览数据共用同一个 profile：清「Cookie 及其他网站数据」会把配对凭据一起带走，需要重新配对，`Ctrl+W`/`Ctrl+T` 也可能被浏览器自身接管。
 
 若希望页面更像独立应用，可另开一个独立 profile 并以 `--app=` 启动（隐藏地址栏与标签页，同时把配对凭据与日常浏览隔离开）：
 

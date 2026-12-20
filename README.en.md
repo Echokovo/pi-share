@@ -30,9 +30,9 @@ Read https://github.com/Echokovo/pi-share/blob/main/README.en.md and follow Step
 Requirements:
 1. Verify prerequisites first: `pi --version` >= 1.10.0, `git`, and `npm` available. If `~/.pi/agent` already has config files, back them up and show a diff before overwriting.
 2. Install only the 13 extension packages listed in Step 1. Do not add extra extensions.
-3. Ask me item by item whether to keep the author's machine-specific preferences listed in the "Post-install checklist" (`~/ws` layout, local tools like `gh`/`docker`, WSL2 Docker mirrored networking, PaddleOCR-VL, Chrome/Playwright paths, Feishu alerts, Orca worker mode, `terminal.images: "kitty"`, theme). Remove anything I do not need.
+3. Ask me item by item whether to keep the author's machine-specific preferences listed in the "Post-install checklist". Remove anything I do not need.
 4. Pause and ask whenever API keys (`DEEPSEEK_API_KEY`, `EXA_API_KEY`), model selection, Feishu `recipient`, or any ambiguity comes up. Write keys only to my shell profile, never into the repo.
-5. Verify after setup and report: `jq empty ~/.pi/agent/*.json`; extensions loaded after launching pi or running `/reload`; cheap model selectable in `/model` (and included in `enabledModels` if set).
+5. After setup, run the quick self-check at the end of Step 3 and report the results.
 6. Do not run `git commit` or `git push`, and do not edit files outside `~/.pi/agent` and the current project.
 ```
 
@@ -132,10 +132,11 @@ home/                  # Mirrors ~ layout; never place .pi/ directly at repo roo
 │   ├── subagents.json # Subagent concurrency & git worktree isolation
 │   ├── web-search.json # web_access routing & summary model
 │   ├── AGENTS.md      # Global rules injected into every Pi session
+│   ├── extensions/   # Two local extensions paired with pi-collapse-transcript
 │   └── agents/        # Custom subagents (Explore / general-purpose / Plan)
 └── .gemini/           # Optional sidecar for agy (~/.gemini/); safe to delete if unused
     ├── GEMINI.md      # Global agy rules
-    └── config/        # config.json (swarm disabled), agents/lean.md
+    └── config/        # config.json (swarm disabled, agy-fast enabled), agents/lean.md
 ```
 
 ---
@@ -213,16 +214,16 @@ Because `~/.pi/agent/models.json` holds private endpoints, it is **not committed
 "hideThinkingBlock": true,
 "collapseChangelog": true,
 "quietStartup": "header",
-"cacheWarming": "idle",
-"notices": { "cacheMisses": true, "cacheWarming": true, "compactionCosts": true, "reasoningDrops": true },
-"tuiMode": "fullscreen",
-"fullscreenExitOutput": "resume-hint",
-"fullscreenScrollbar": "always"
+"notices": { "cacheWarming": true, "compactionCosts": true, "reasoningDrops": true },
+"fullscreenExitOutput": "resume-hint"
 ```
 
+> Only non-default keys are shown; omitted keys keep Pi defaults (e.g. `tuiMode: "fullscreen"`, `fullscreenScrollbar: "auto"`, `cacheWarming: "idle"`, `fullscreenCopyOnSelect: true`, `enableSkillCommands: true`).
+
 - **`treeFilterMode: "no-tools"` & `hideThinkingBlock: true`**: hide verbose tool execution details in `/tree` (toggle all with `ctrl+a` or cycle with `ctrl+o`) and fold reasoning blocks.
-- **`notices.cacheMisses: true` & `cacheWarming: "idle"`**: show prompt cache-miss notices (`cacheWarming` already defaults to `idle` since Pi 1.6.1; it is spelled out here for comparison) and keep caches warm while idle (split out from the legacy `showCacheMissNotices` flag in Pi 1.6.1+).
-- **`@luan.sh/pi-collapse-transcript`**: complements `treeFilterMode` by folding consecutive tool activities in the live transcript into expandable groups.
+- **`notices`**: all three flags default to `false`; they are enabled here to report cache-warming cost, compaction cost, and reasoning-drop alerts.
+- **`fullscreenExitOutput: "resume-hint"`**: print a resume hint when exiting fullscreen.
+- **`@luan.sh/pi-collapse-transcript` & bundled local extensions**: folds consecutive tool activities into expandable groups. `home/.pi/agent/extensions/` also ships `pi-libtui-appearance.ts` (libtui appearance) and `standalone-tools.ts` + `standalone-tools.json` (detach selected tools and image-bearing `read` calls from folding groups); both depend on the package's internals and must be removed together with `pi-collapse-transcript`.
 
 ### Memory scheduling (`pi-observational-memory`)
 
@@ -231,38 +232,29 @@ Because `~/.pi/agent/models.json` holds private endpoints, it is **not committed
 "reflectAfterTokens": 50000,
 "compactAfterTokensMode": "ratio",
 "compactAfterTokensRatio": 0.4,
-"observationsPoolMaxTokens": 20000,
-"observationsPoolTargetTokens": 10000,
 "observerChunkMaxTokens": 120000,
 "agentMaxTurns": 8,
 "model": { "provider": "deepseek", "id": "deepseek-flash", "thinking": "off" },
-"debugLog": true
+"showWorkerNotifications": false
 ```
 
 - Observes every 25k tokens and reflects at 50k tokens.
 - Compacts at ~200k tokens (40% of the 500k cap), retaining ~10k tokens of distilled observations.
-- Set `debugLog: false` if you do not want trace files under `~/.pi/agent/observational-memory/debug/`.
+- `debugLog` defaults to `false` (omitted from the example); `showWorkerNotifications` defaults to `true` and is set to `false` here to hide routine worker notifications. Set `debugLog: true` to keep trace files under `~/.pi/agent/observational-memory/debug/`.
+- Observation pool max/target use their defaults (20k / 10k) and are omitted from the example.
 
 ### Outbound alerts (`pi-channels` + `pi-ask-channel-reminder`)
 
 ```json
 "pi-channels": {
   "adapters": { "feishu": { "type": "feishu", "eventMode": "off" } },
-  "routes": { "ops": { "adapter": "feishu", "recipient": "oc_REPLACE_WITH_YOUR_OWN_CHAT_ID" } },
-  "bridge": { "enabled": false }
-},
-"pi-ask-reminder": {
-  "enabled": true,
-  "route": "ops",
-  "afterMs": 180000,
-  "afterActivityMs": 360000,
-  "resetOnActivity": true,
-  "maxReminders": 1
+  "routes": { "ops": { "adapter": "feishu", "recipient": "oc_REPLACE_WITH_YOUR_OWN_CHAT_ID" } }
 }
 ```
 
 - **One-way outbound (`eventMode: "off"`)**: pushes long-task completion or stalled-question alerts without accepting inbound commands.
-- **Activity-aware reminders**: alerts after 3 minutes of silence on `ask_user_question`, extending to 6 minutes (`afterActivityMs`) if terminal keystrokes are detected.
+- **Activity-aware reminders**: alerts after 3 minutes of silence on `ask_user_question`, extending to 6 minutes (`afterActivityMs`, defaults to `2 × afterMs`) if terminal keystrokes are detected; set `resetOnActivity: false` to switch back to fixed timing.
+- `pi-ask-reminder` is enabled by default when omitted (`enabled: true`, `route: "ops"`, `afterMs: 180000`, `repeatMs: 0`, `maxReminders: 1`, `includeDescriptions: false`, `maxChars: 1500`), so defaults are not repeated in the example; set `enabled: false` if you do not want reminders.
 
 ---
 
@@ -270,12 +262,12 @@ Because `~/.pi/agent/models.json` holds private endpoints, it is **not committed
 
 Managed by `@ssk_dev/pi-subagents-lean` via `home/.pi/agent/agents/`:
 
-1. **`Explore.md` (read-only discovery)**: restricted to `read`, `bash`, `grep`, `find`, `ls`; its `bash` can still redirect into files, so read-only is enforced by the prompt (`prompt_mode: replace`), not by a sandbox; excludes unrelated extensions (`ssh`, `ask`, memory) via `exclude_extensions`; replaces the prompt with a focused code analyzer.
-2. **`general-purpose.md` (worker)**: appends concise worker rules (`prompt_mode: append`) keyed by section name to override the delegation and Feishu-notification bullets under `## 运行模式与工具触发` (keep it in sync if that heading changes), and blocks `subagent`, `notify`, `copy`, and `move` via `disallowed_tools`.
+1. **`Explore.md` (read-only discovery)**: restricted to `read`, `bash`, `grep`, `find`, `ls`; its `bash` can still redirect into files, so read-only is enforced by the prompt (`prompt_mode: replace`), not by a sandbox; excludes unrelated extensions (`ssh`, `ask`, memory, web search) via `exclude_extensions`; replaces the prompt with a focused code analyzer.
+2. **`general-purpose.md` (worker)**: appends concise worker rules (`prompt_mode: append`) keyed by section name to override the delegation and Feishu-notification bullets under `## 运行模式与工具触发` (keep it in sync if that heading changes), blocks `subagent`, `notify`, `copy`, and `move` via `disallowed_tools`, and excludes unrelated extensions (`ssh`, `ask`, memory) via `exclude_extensions`.
 3. **`Plan.md`**: disabled (`enabled: false`) so architecture planning stays on the main flagship model.
 
 **Concurrency & isolation (`subagents.json`)**:
-- `"worktreeIsolation": true`: supports per-call Git worktree isolation (`isolation: "worktree"`).
+- `worktreeIsolation` (default `true`): supports per-call Git worktree isolation (`isolation: "worktree"`).
 - `"maxSubagentDepth": 1` & `"fallbackSubagent": "none"`: prevents nested subagents and implicit fallbacks.
 - `"scopeModels": true`: subagents may only use models listed in `enabledModels`; anything outside the allowlist is refused before dispatch.
 
@@ -312,6 +304,8 @@ npx skills add Neeeophytee/agent-stylebooks -g -s microsoft-writing-style
 ```
 
 See [`docs/gemini.md`](docs/gemini.md) if you run Antigravity CLI (`agy`) alongside Pi and want to isolate agy-only skills.
+
+If you only use agy, the four grill skills are optional: agy ships a built-in `/grill-me` slash command (one question at a time, checks the codebase first), and the built-in wins over a same-named skill. The pi side can also skip installing these skills and leave `~/.agents/skills/` empty without affecting the rest of the config.
 
 ### 6.2 Multi-session runtime: Orca (headless server + Web thin client)
 

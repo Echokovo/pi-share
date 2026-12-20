@@ -42,20 +42,22 @@ The steps below deploy **pi** (the execution layer, usable standalone). To add a
 > 🌐 **Environment note**: commands below default to bash (Linux / WSL2 / macOS), with collapsible **native Windows (PowerShell)** equivalents in Steps 2 and 3. The JSON / Markdown files under `home/` are cross-platform; `AGENTS.md` and `GEMINI.md` are the author's live rule files and include a few WSL2 / machine-specific notes listed in [Post-install checklist](#post-install-checklist).
 
 <details>
-<summary>💡 <strong>Let an agent install it for you</strong> — click to copy a one-shot setup prompt (for pi / OpenCode / Claude Code)</summary>
+<summary>💡 <strong>Let an agent install it for you</strong> — click to copy a one-shot setup prompt (for pi / agy / OpenCode / Claude Code)</summary>
 
 ```text
-Read https://github.com/Echokovo/pi-share/blob/main/README.en.md and follow Step 1 and Step 2 under "2. Quick start" to install the extensions and place the pi config files.
+Read https://github.com/Echokovo/pi-share/blob/main/README.en.md first (and read docs/agy.md or docs/orca.md only if I select those components), then help me plan and deploy a suitable workflow configuration.
 
-Requirements:
-1. Verify prerequisites first: `pi --version` >= 1.10.0, `git`, and `npm` available. If `~/.pi/agent` already has config files, back them up and show a diff before overwriting.
-2. Deploy only the pi config by default; do not install or modify agy or Orca unless I explicitly ask.
-3. Install only the 13 extension packages listed under `packages` in `home/.pi/agent/settings.json`. Do not add extra extensions.
-4. Ask me item by item whether to keep the author's machine-specific rules listed in the "Post-install checklist". Remove anything I do not need.
-5. Pause and ask whenever API keys (`DEEPSEEK_API_KEY`, `EXA_API_KEY`), model selection, Feishu `recipient`, or any ambiguity comes up. Write keys only to my shell profile (or Windows user environment variables), never into the repo.
-6. After setup, run the three-step self-check at the end of Step 3 and report the results.
-7. Do not run `git commit` or `git push`, and do not edit files outside `~/.pi/agent` and the current project.
-8. Probe the actual environment (OS, shell, terminal, existing directories/tools) before making changes: on native Windows, macOS, or a different terminal, convert commands and paths accordingly. Author machine-specific items such as `~/ws`, `/tmp/pi`, `sudo`, `gh`/`docker`, PaddleOCR, Chrome / Playwright, and WSL2 mirrored networking should be removed or replaced with local equivalents when inapplicable—never copy them blindly or install unrequested tools. Ask me when unsure.
+Follow these three steps strictly:
+1. Read-only environment probe (do not modify files or install anything yet):
+   - Detect the OS (Linux / WSL2 / macOS / native Windows), shell, terminal, installed tools/versions (`pi`, `agy`, `orca`/`orca-ide`, `git`, `npm`, `node`, `docker`, `gh`, etc.), and existing config directories (`~/.pi/agent`, `~/.gemini`).
+2. Recommend a setup and ask what to install (wait for my confirmation before making changes):
+   - Summarize the probed environment and your tailored recommendation (e.g., recommend the official Orca desktop app for native Windows/macOS/desktop Linux, and headless server only for WSL2 or remote Linux), then ask whether I want the full stack (`Orca + agy + pi`) or a subset (e.g., `pi` only, or `pi + agy`).
+3. Deploy and verify only what I confirm:
+   - Touch only the components I choose; if target config directories already contain files, back them up and show a diff before overwriting.
+   - If `pi` is selected: verify `pi --version` >= 1.10.0, install only the 13 packages listed in `home/.pi/agent/settings.json`, and run the three-step self-check at the end of Step 3.
+   - If `agy` is selected: deploy `home/.gemini/` per `docs/agy.md`, remind me that `agy-fast` and third-party skills are installed separately, and review the author-specific entries in `GEMINI.md` (including private model IDs).
+   - If `Orca` is selected: guide me through either the official desktop app or `docs/orca.md` headless setup based on the environment, without silently editing system-level configs (such as `.wslconfig`).
+   - Hard boundaries: pause and ask about any author machine-specific rules (`~/ws`, `/tmp/*`, `sudo`, `gh`/`docker`, PaddleOCR, Chrome/Playwright, WSL2 mirrored networking), API keys (`DEEPSEEK_API_KEY`, `EXA_API_KEY`), model selection, Feishu `recipient`, or any ambiguity; remove or adapt inapplicable preferences without installing unrequested tools; write keys only to my shell profile or Windows user environment variables (never into the repo); do not run `git commit` or `git push`.
 ```
 
 </details>

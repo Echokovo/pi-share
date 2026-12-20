@@ -42,20 +42,22 @@ pi 配置基于 **Pi 1.10.0**（所列配置项自 1.6.1 起可用）。
 > 🌐 **环境说明**：正文默认命令以 bash（Linux / WSL2 / macOS）为例，步骤 2、步骤 3 均折叠附带 **Windows 原生（PowerShell）** 等效命令。`home/` 下的 JSON / Markdown 配置本身跨平台；其中 `AGENTS.md` 与 `GEMINI.md` 是作者本机真实使用的规则文件，含少量 WSL2 / 本机工具约定，见[落地检查](#落地检查)按需删改即可。
 
 <details>
-<summary>💡 <strong>让 Agent 代劳？</strong>点击展开一键安装提示词（复制发给 pi / OpenCode / Claude Code 即可）</summary>
+<summary>💡 <strong>让 Agent 代劳？</strong>点击展开一键安装提示词（复制发给 pi / agy / OpenCode / Claude Code 即可）</summary>
 
 ```text
-请阅读 https://github.com/Echokovo/pi-share 中的 README.md，按「2. 快速开始」的步骤 1、步骤 2 帮我安装扩展并落位 pi 配置。
+请先阅读 https://github.com/Echokovo/pi-share 的 README.md（必要时再按我选定的组件读 docs/agy.md、docs/orca.md），帮我规划并落位合适的工作流配置。
 
-要求：
-1. 动手前先确认前提：`pi --version` ≥ 1.10.0，`git` 与 `npm` 可用。若 `~/.pi/agent` 下已有旧配置，先备份并展示 diff，不要直接覆盖。
-2. 默认仅落位 pi 配置；除非我明确要求，否则不要安装或修改 agy 与 Orca。
-3. 只安装 `home/.pi/agent/settings.json` 的 `packages` 中列出的 13 个扩展包，不要自行追加扩展或改动架构。
-4. 步骤 2「落地检查」中列出的「作者本机特有约定」不是每台机器都需要，逐条问我是否保留，不需要就删掉对应段落。
-5. 需要填写密钥（`DEEPSEEK_API_KEY`、`EXA_API_KEY`）、选择模型、修改飞书 `recipient`，或遇到任何分歧时，停下来问我，不要替我决定；密钥只写进你的 shell 配置文件（Windows 写用户环境变量），不要写进仓库。
-6. 落位后按步骤 3 末尾的三步自检逐项核对并汇报结果。
-7. 不要执行 `git commit` / `git push`，也不要改动 `~/.pi/agent` 与当前项目之外的文件。
-8. 先探测当前实际环境（操作系统、shell、终端、已有目录与工具）再落位：非 WSL / Windows 原生 / macOS 或不同终端请转换命令与路径；`~/ws`、`/tmp/pi`、`sudo`、`gh`/`docker`、PaddleOCR、Chrome / Playwright、WSL2 mirrored 网络约定等作者本机特有项若不适用就删除或换成本机等效项，不要照搬，也不要为此额外安装未要求的工具；不确定先问我。
+请严格按以下三步执行：
+1. 只读探测环境（此阶段不要修改任何文件或安装软件）：
+   - 探测当前操作系统（Linux / WSL2 / macOS / 原生 Windows）、shell、终端，以及已有工具与版本（`pi`、`agy`、`orca`/`orca-ide`、`git`、`npm`、`node`、`docker`、`gh` 等）和现有配置目录（`~/.pi/agent`、`~/.gemini`）。
+2. 给出建议并询问安装范围（等我确认后再动手）：
+   - 结合探测结果，用简明清单说明当前环境现状与推荐方案（例如：单机 Windows/macOS/桌面 Linux 接入 Orca 优先推荐官方桌面端，仅 WSL2/远端 Linux 才考虑无头服务端），并询问我要安装「全套（Orca + agy + pi）」还是「部分组件（如仅 pi / pi + agy）」。
+3. 按我确认的范围执行落位与自检：
+   - 仅处理我选定的组件，未选组件不要安装或改动；若目标配置目录已有旧文件，先备份并展示 diff 再覆盖。
+   - 若选 pi：确认 `pi --version` ≥ 1.10.0，只安装 `home/.pi/agent/settings.json` 中列出的 13 个扩展包，落位后跑步骤 3 的三步自检。
+   - 若选 agy：按 `docs/agy.md` 落位 `home/.gemini/`，提醒 `agy-fast` 插件与第三方 skills 需单独安装，并核对 `GEMINI.md` 里的作者本机特有项（含私有模型名）。
+   - 若选 Orca：按上述环境建议引导桌面端或 `docs/orca.md` 无头部署，不擅自修改系统级配置（如 `.wslconfig`）。
+   - 通用红线：凡涉及作者本机特有约定（`~/ws`、`/tmp/*`、`sudo`、`gh`/`docker`、PaddleOCR、Chrome/Playwright、WSL2 mirrored 网络等）、API Key（`DEEPSEEK_API_KEY`、`EXA_API_KEY`）、模型选择、飞书 `recipient` 或任何不确定项，一律停下来问我；不适用于本机的偏好直接删除或替换，不为此额外安装未要求的工具；密钥只写进 shell 配置或 Windows 用户环境变量，不写入仓库；不执行 `git commit` / `git push`。
 ```
 
 </details>

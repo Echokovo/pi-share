@@ -253,6 +253,7 @@ Skills 不随仓库分发，按可见范围分两处存放：
 ```text
 README.md              # 中文说明文档（默认入口）
 README.en.md           # English documentation
+LICENSE                # MIT + NO CLAUDE License (MITNC-1.0)
 docs/
 ├── assets/            # 架构图与工作流图
 ├── pi.md              # pi 组件：模型分流、上下文预算、settings 拆解与子代理治理
@@ -270,3 +271,9 @@ home/                  # 镜像 home 布局，落位即 cp 到 ~；不要在仓�
     ├── GEMINI.md      # 全局规则
     └── config/        # config.json（禁 swarm、启用 agy-fast）、agents/lean.md
 ```
+
+---
+
+## 许可证
+
+本仓库采用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)，允许任何人（Anthropic 及其关联方除外）按 MIT 风格条款使用、修改与再分发。它是 source-available 许可证而非 OSI 开源许可证，完整条款与适用范围以 [`LICENSE`](LICENSE) 为准。

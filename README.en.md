@@ -250,6 +250,7 @@ Skills are not committed to this repo and are separated by visibility:
 ```text
 README.md              # Chinese documentation (default entry)
 README.en.md           # This English documentation
+LICENSE                # MIT + NO CLAUDE License (MITNC-1.0)
 docs/
 ├── assets/            # Architecture & workflow diagrams (ZH / EN)
 ├── pi.md              # pi component: model routing, 500k budget, settings breakdown, subagents
@@ -267,3 +268,9 @@ home/                  # Mirrors ~ layout; never place .pi/ directly at repo roo
     ├── GEMINI.md      # Global agy rules (author's live file)
     └── config/        # config.json (swarm disabled, agy-fast enabled), agents/lean.md
 ```
+
+---
+
+## License
+
+This repository is licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE), granting MIT-style terms to everyone except Anthropic, PBC and its affiliates. It is a source-available license, not an OSI-approved open source license; see [`LICENSE`](LICENSE) for the full terms and scope.

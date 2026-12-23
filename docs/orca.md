@@ -91,3 +91,4 @@ Edge 把 `chrome.exe` 换成 `msedge.exe`、路径改成 Edge 的安装目录即
 
 - **没有桌面端能力**：无系统原生通知与提示音（可由手机端 Orca 或 pi 的飞书通知补足）、无法从界面唤起本地编辑器或资源管理器、无内置浏览器面板。
 - **agent 状态由服务端托管**：`orcad` 会向 `~/.pi/agent/extensions/` 投放三个 `@orca-managed-pi-extension` 文件（`orca-agent-status.ts`、`orca-prefill.ts`、`orca-titlebar-spinner.ts`），随服务端版本自动更新，无需手动安装也不要提交进仓库。
+- **Pi 模型 ID 必须带 provider 前缀**：`orca agent launch --agent pi --model` 要求 `provider/id`（如 `gpt/gpt-6.3-astra`）；传入裸模型 ID 会失败并返回 `Agent pi needs a provider/id model, such as anthropic/claude-sonnet-4-5; got <id>`。

@@ -22,4 +22,4 @@
 - **WSL2 Docker**：本机为 `networkingMode=Mirrored`，Docker bridge 出站不通，容器联网用 `--network host` / `network_mode: host`。
 - **权限与沙箱**：本机未开 `sudo NOPASSWD`，需 root 的命令说明后交用户执行；写 `.git`、写工作区外路径或需联网的命令带 `BypassSandbox: true`。
 - **Git 提交**：消息以 `英文动词: ...` 开头（如 `Fix: 修复超时重试`），一次提交只做一件事。
-- **Orca**：派发 worker 默认 `--agent pi`；需要审核时派发 worker（`--agent pi --model gpt/gpt-6.3-astra`），优先复用实现者 worktree。
+- **Orca**：派发 worker 默认 `--agent pi --model opencode-go/deepseek-v4.1-flash`；需要审核时派发 worker（`--agent pi --model gpt/gpt-6.3-astra`），优先复用实现者 worktree。

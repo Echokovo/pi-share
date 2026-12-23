@@ -185,7 +185,7 @@ pi 配置的核心设计目标有三条：
 
 agy 在工作流中负责**方案讨论与任务调度**：先在 agy 中讨论方案、拆分任务，再通过 Orca 派发 pi worker 执行，最后由 agy 汇总与验收。配置位于 `home/.gemini/`（落位至 `~/.gemini/`），完整说明见 [`docs/agy.md`](docs/agy.md)。
 
-- **全局规则（`GEMINI.md`）**：与 pi 的 `AGENTS.md` 同源的协作与操作确认口径，另约定方案讨论阶段先给判断与推荐项；派发 Orca worker 时默认 `--agent pi`，需要审核时另派审核 worker，优先复用实现者 worktree。
+- **全局规则（`GEMINI.md`）**：与 pi 的 `AGENTS.md` 同源的协作与操作确认口径，另约定方案讨论阶段先给判断与推荐项；派发 Orca worker 时默认 `--agent pi`，需要审核时另派审核 worker，优先复用实现者 worktree；Pi 的 `--model` 需使用 `provider/id` 形式。
 - **调度能力（skills）**：`orca-cli` 与 `orchestration` 常驻，对话中提到 Orca 即可触发派发、监控与 ask/reply；skill 本体不入库，需单独安装（见 [§6.1](#61-skills)）。
 - **上下文精简**：`config.json` 启用 `agy-fast` 插件、禁用内置 `swarm`；可选 `agents/lean.md` 工具白名单，通过 `agy --agent lean` 启用。
 

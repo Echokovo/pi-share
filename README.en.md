@@ -185,7 +185,7 @@ Full config breakdown (cheap-model routing table, `models.json` 500k example, `s
 
 agy handles **design discussions and task orchestration**: refine the plan, split tasks, dispatch pi workers through Orca, and review results. Config lives in `home/.gemini/` (synced to `~/.gemini/`); see [`docs/agy.md`](docs/agy.md) for deployment details and the full machine-specific checklist.
 
-- **Global rules (`GEMINI.md`)**: shares collaboration and confirmation discipline with pi's `AGENTS.md`, adds design-discussion conventions, and defaults Orca worker dispatch to `--agent pi` (note: the review-worker `--model` example in the author's live `GEMINI.md` is machine-specific — replace or remove it).
+- **Global rules (`GEMINI.md`)**: shares collaboration and confirmation discipline with pi's `AGENTS.md`, adds design-discussion conventions, and defaults Orca worker dispatch to `--agent pi` (note: the review-worker `--model` example in the author's live `GEMINI.md` is machine-specific — replace or remove it); Pi `--model` IDs must use `provider/id` form.
 - **Orchestration skills**: `orca-cli` and `orchestration` stay always-on so mentioning Orca triggers dispatch, monitoring, and ask/reply; third-party skill files are not committed (see [§6.1](#61-skills)).
 - **Context trimming**: `config.json` enables `agy-fast` (plugin installed separately) and disables built-in `swarm`; optional `agents/lean.md` restricts tools to 7 basics via `agy --agent lean`.
 

@@ -65,7 +65,7 @@ ln -sfn "$PWD/home/.gemini/GEMINI.md" ~/.gemini/GEMINI.md
 - **本机工具与账号**：`docker` / `docker compose`、PaddleOCR-VL（`~/PaddleOCR`）、系统 Chrome `/usr/bin/google-chrome`、全局 `playwright` CLI、`gh`（已登录 `Echokovo`）。
 - **WSL2 Docker 网络限制**：`networkingMode=Mirrored` 下强制 `--network host`（**纯 Linux / macOS / Windows Docker Desktop 用户请务必删除**，否则会影响容器网络行为）。
 - **权限与沙箱**：`sudo` 未开 `NOPASSWD` 的说明（Windows 原生无 `sudo`）。
-- **Orca 派发与私有模型名**：默认 `--agent pi`（不用 Orca 可整条删除）；其中审核 worker 示例附带的 `--model gpt/gpt-6.3-astra` 为作者本机私有模型 ID，使用前请替换为自己可用的模型或去掉 `--model`。
+- **Orca 派发与私有模型名**：默认 `--agent pi`（不用 Orca 可整条删除）；其中审核 worker 示例附带的 `--model gpt/gpt-6.3-astra` 为作者本机私有模型 ID，使用前请替换为自己可用的模型或去掉 `--model`。Pi 的 `--model` 必须是 `provider/id` 形式（如 `gpt/gpt-6.3-astra`），裸模型 ID 会被 Orca 拒绝并报 `Agent pi needs a provider/id model`。
 
 ## 选装状态栏：`agy-powerline`
 

@@ -25,12 +25,14 @@
 
 ## 运行模式与工具触发
 
-- **子代理**：默认由主会话（当前会话）处理单点读写、小改动、用户需求澄清（`ask_user_question`）与最终验收；需读较多文件的广度只读检索时可以派 `Explore`，在日志/测试/OCR等大输出或边界清晰的大批量改造时可以派 `general-purpose`。
+- **子代理**：主会话（当前会话）负责单点读写、小改动、用户需求澄清（`ask_user_question`）与最终验收；以下情况可以主动派发子代理：
+  - `Explore`（只读、无联网检索）：需要跨多个文件或目录搜索定位（一般 ≥3 个文件）、核对多文件一致性、或通读大范围只读材料时，派它做广度检索，避免主会话上下文被长输出占满。
+  - `general-purpose`（可写文件、可联网）：出现 2 个以上互不依赖的并行调研/排查，或日志、测试、OCR 等大输出处理，或边界清晰且文件所有权不重叠的批量改造时，主动并行派发。
+  - 子代理返回后，必须复核关键结论与实际 diff，再向用户交付。
 - **子代理并发与隔离**：对文件所有权不重叠的任务并行；需并发写同一仓库时才传 `input: '{"isolation": "worktree"}'`（**Orca worker 模式禁用 `worktree`**）。
 - **Orca worker 模式**（prompt 前导含 "You are a dispatched worker" 及 Task / Dispatch ID）：协调者是另一会话的 agent，用户不在当前会话。
   - 任务指令已授权范围内的改动直接执行；遇到阻塞或范围外决策时，按前导 `=== CLI COMMANDS ===` 通过 `ask` 询问协调者，**不调用 `notify` 或 `ask_user_question`**。
-  - 前导命令为权威口径，前导未列出的 `orca orchestration` 子命令不要自行尝试。
-  - 自带 `subagent` 工具可以按需使用，且让子代理直接在当前 checkout 修改（禁传 `isolation: "worktree"`）。
+  - 自带 `subagent` 工具可以按需使用，让子代理直接在当前 worktree 修改（但不要传 `isolation: "worktree"`）。
 - **压缩记忆检索**：看到 `[12位十六进制id]` 时，需要精确命令、报错、路径、数值、用户原话或据此改代码/下判断前，先调 `recall(<id>)` 取回原文再行动。
 - **飞书通知**：交互决策优先用 `ask_user_question`（超时 3 分钟自动飞书提醒）；仅在后台长任务结束、失败或离席阻塞时调 `notify(action="send", adapter="ops", text="…")`，格式为「结论 + 关键证据（命令/耗时/结果）+ 待确认事项」。短任务、实时交互及 Orca worker 模式不发。
 

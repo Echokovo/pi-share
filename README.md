@@ -64,7 +64,7 @@ pi 配置基于 **Pi 1.10.0**（所列配置项自 1.6.1 起可用）。
 
 ### 步骤 1：准备依赖与扩展清单
 
-确保环境中 `git` 与 `npm` 可用。扩展清单已写入 `home/.pi/agent/settings.json` 的 `packages` 字段（13 个包），无需逐条 `pi install`：步骤 2 落位后首次启动 `pi` 时会自动联网安装缺失包；若安装失败，启动时仅提示并跳过，可重启重试或按提示单独 `pi install <source>`。
+先确认已安装 **Pi ≥ 1.10.0**（`pi --version`），并确保环境中 `git` 与 `npm` 可用。扩展清单已写入 `home/.pi/agent/settings.json` 的 `packages` 字段（13 个包），无需逐条 `pi install`：步骤 2 落位后首次启动 `pi` 时会自动联网安装缺失包；若安装失败，启动时仅提示并跳过，可重启重试或按提示单独 `pi install <source>`。
 
 其中 4 个由作者维护的扩展均提供独立说明文档与实机预览：
 
@@ -114,7 +114,7 @@ Copy-Item -Recurse -Force home\.pi\agent\* "$HOME\.pi\agent\"
 落位后建议按以下两类检查调整：
 
 **1. 影响正常运行的必核对项**
-- **`settings.json` → `pi-channels` / `pi-ask-reminder`**：使用飞书通知时，将 `recipient` 替换为你的 chat ID，并按 `@amaster.ai/pi-channels` 文档单独配置飞书适配器凭据；**暂不需要通知时务必将 `pi-ask-reminder.enabled` 设为 `false`**，避免默认占位配置在超时提醒时报错。
+- **`settings.json` → `pi-channels` / `pi-ask-reminder`**：使用飞书通知时，将 `recipient` 替换为你的 chat ID，并按 `@amaster.ai/pi-channels` 文档单独配置飞书适配器凭据；**暂不需要通知时务必关闭超时提醒**——由于 `settings.json` 省略了默认启用的 `pi-ask-reminder` 字段，请在顶层显式加入 `"pi-ask-reminder": { "enabled": false }`，避免默认占位配置在超时提醒时报错。
 - **`web-search.json`**：`allowRemoteHostedProviders: true` 会将抓取目标 URL 发给 Jina 远端托管服务，访问内网或敏感地址时可设为 `false`；不使用 Exa 时移除 `exaApiKey` 字段即可。
 
 **2. 作者本机特有约定与外观偏好（按需删改，不影响其余配置生效）**
@@ -129,9 +129,11 @@ Copy-Item -Recurse -Force home\.pi\agent\* "$HOME\.pi\agent\"
   - 飞书通知格式与 Orca worker 模式（worker 模式仅在被 Orca 拉起时生效，不用 Orca 可整节删除）。
 - **`home/.pi/agent/settings.json`**：`theme`、`defaultThinkingLevel`、`tokenSpeed`、`terminal.images`（默认已设为跨平台的 `"auto"`，使用支持 Kitty 图片协议的终端可按需改为 `"kitty"`）等外观与交互偏好。
 
-### 步骤 3：配置环境变量
+### 步骤 3：配置模型与环境变量
 
-后台压缩与摘要默认使用 DeepSeek Flash，启用 Exa 搜索需额外配置其 Key（Linux / macOS / WSL2 建议写入 `~/.bashrc` 或 `~/.zshrc`）：
+仓库中的 `settings.json` 不含主会话模型配置（`defaultProvider` / `defaultModel`）；若为首次使用 `pi`，请在步骤 2 落位并启动后通过 `/login` 或对应 Provider 的环境变量配置主会话模型。
+
+后台压缩、子代理与摘要默认使用 DeepSeek Flash，启用 Exa 搜索需额外配置其 Key（Linux / macOS / WSL2 建议写入 `~/.bashrc` 或 `~/.zshrc`）：
 
 ```bash
 export DEEPSEEK_API_KEY="your-deepseek-key"
@@ -161,7 +163,7 @@ export EXA_API_KEY="your-exa-key"  # 若不用 Exa，移除 web-search.json 中�
 ### 步骤 4：按需接入 agy 与 Orca
 
 - **agy**：按 [`docs/agy.md`](docs/agy.md) 落位 `home/.gemini/` 并安装 `agy-fast` 插件与所需 skills。
-- **Orca**：按 [`docs/orca.md`](docs/orca.md) 部署无头服务端与 Web 客户端；pi 侧无需额外配置，`AGENTS.md` 已内置 worker 模式约定。
+- **Orca**：单机用户优先安装官方桌面端，无头服务端 + Web 瘦客户端部署见 [`docs/orca.md`](docs/orca.md)；pi 侧无需额外配置，`AGENTS.md` 已内置 worker 模式约定。
 - **Skills**：见 [§6.1](#61-skills)。
 
 ---
@@ -185,7 +187,7 @@ pi 配置的核心设计目标有三条：
 
 agy 在工作流中负责**方案讨论与任务调度**：先在 agy 中讨论方案、拆分任务，再通过 Orca 派发 pi worker 执行，最后由 agy 汇总与验收。配置位于 `home/.gemini/`（落位至 `~/.gemini/`），完整说明见 [`docs/agy.md`](docs/agy.md)。
 
-- **全局规则（`GEMINI.md`）**：与 pi 的 `AGENTS.md` 同源的协作与操作确认口径，另约定方案讨论阶段先给判断与推荐项；派发 Orca worker 时默认 `--agent pi`，需要审核时另派审核 worker，优先复用实现者 worktree；Pi 的 `--model` 需使用 `provider/id` 形式。
+- **全局规则（`GEMINI.md`）**：与 pi 的 `AGENTS.md` 同源的协作与操作确认口径，另约定方案讨论阶段先给判断与推荐项；派发 Orca worker 时默认 `--agent pi`（注意：作者实时 `GEMINI.md` 中附带的 `--model` 为本机私有模型名，使用前请替换或移除），需要审核时另派审核 worker 并优先复用实现者 worktree；Pi 的 `--model` 需使用 `provider/id` 形式。
 - **调度能力（skills）**：`orca-cli` 与 `orchestration` 常驻，对话中提到 Orca 即可触发派发、监控与 ask/reply；skill 本体不入库，需单独安装（见 [§6.1](#61-skills)）。
 - **上下文精简**：`config.json` 启用 `agy-fast` 插件、禁用内置 `swarm`；可选 `agents/lean.md` 工具白名单，通过 `agy --agent lean` 启用。
 
@@ -227,16 +229,15 @@ Linux / WSL · orca-serve.service（user unit，自动附带 --web-client-root�
 
 ### 6.1 Skills
 
-Skills 不随仓库分发，按可见范围分两处存放：
+Skills 不随仓库分发，按可见范围分两处存放，避免把仅用于 agy 的 skill description 注入 pi 上下文：
 
-| 目录 | 可见范围 | 作者当前配置 |
+| 目录 | 可见范围 | 分层原则 |
 |---|---|---|
-| `~/.agents/skills/` | pi 与 agy 共用 | 留空，不安装 grill / 文风类 skill |
-| `~/.gemini/config/skills/` | 仅 agy | `orca-cli`、`orchestration`、`google-developer-docs`、`microsoft-writing-style` 常驻；`gemini-frontend-design`、`code-review-and-quality` 设 `disable-model-invocation: true`，仅手动 `/<skill-name>` 调用 |
+| `~/.agents/skills/` | pi 与 agy 共用 | 仅放两方共用 skill；作者环境保持留空（方案拷问直接用 agy 内建 `/grill-me`） |
+| `~/.gemini/config/skills/` | 仅 agy | 放 agy 专属 skills（如 `orca-cli`、`orchestration`、文风与按需手动触发的 skill） |
 
-- **方案拷问**：不安装 `grill-me` / `grill-with-docs` 等 skill；仅用 agy 时直接使用内建 `/grill-me`（一次一问、先查代码库），与同名 skill 冲突时内建优先。`~/.agents/skills/` 保持留空，避免这些 description 进入 pi 上下文。
-- **agy 专属 skills**：`orca-cli` 与 `orchestration` 由 Orca 随附（`orca skills install --skill orca-cli --skill orchestration --agent antigravity`，`orca skills update` 更新），作者环境只保留 `~/.gemini/config/skills/` 下的副本；`google-developer-docs` 与 `microsoft-writing-style` 来自 `Neeeophytee/agent-stylebooks`；`gemini-frontend-design`、`code-review-and-quality` 为手动触发。第三方文本不入库，安装后放入 `~/.gemini/config/skills/` 即可与 pi 隔离（详见 [`docs/agy.md`](docs/agy.md#与-pi-侧的边界)）。
-- **触发方式**：常驻 skill 由模型按 description 自动触发；带 `disable-model-invocation: true` 的 skill 通过 `/<skill-name>` 手动调用。Orca 升级时若把 `orca-cli` / `orchestration` 写回 `~/.agents/skills/`，移回 `~/.gemini/config/skills/` 即可。
+- **触发方式**：常驻 skill 由模型按 description 自动触发；只需按需使用的 skill 在其 `SKILL.md` frontmatter 中加 `disable-model-invocation: true`，改为通过 `/<skill-name>` 手动调用。
+- **完整清单与安装命令**：作者当前安装的 agy 专属 skills 清单、来源、安装/更新命令（含桌面端 `orca` 与 Linux server 包 `orca-ide` 差异）及升级后目录回迁处理，统一见 [`docs/agy.md#skills-清单与安装`](docs/agy.md#skills-清单与安装)。
 
 ### 6.2 规则分层
 

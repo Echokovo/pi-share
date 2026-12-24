@@ -375,15 +375,15 @@ function checkSubagentsAndHeadingLinks() {
 // 4. 文档计数一致性与站内链接/锚点检查
 // ============================================================
 function checkDocsCountsAndLinks(parsedJson) {
-  // 4.1 packages 数量
+  // 4.1 packages 数量与 docs/pi.md 扩展包清单表一致性
   const settings = parsedJson.get("home/.pi/agent/settings.json");
   if (settings && Array.isArray(settings.packages)) {
     const pkgCount = settings.packages.length;
-    for (const doc of ["README.md", "README.en.md"]) {
+    for (const doc of ["README.md", "README.en.md", "docs/pi.md"]) {
       const text = readText(doc);
       const matches = [
         ...text.matchAll(
-          /(?:列出的|字段（|all\s+|only\s+the\s+|Main config:\s*)(\d+)\s*(?:个扩展包|个包|packages)/gi
+          /(?:列出的|字段（|清单（|all\s+|only\s+the\s+|Main config:\s*)(\d+)\s*(?:个扩展包|个包|个）|packages)/gi
         ),
       ];
       assert(
@@ -398,6 +398,42 @@ function checkDocsCountsAndLinks(parsedJson) {
           `${doc} 声称扩展包数量为 ${m[1]}，但 settings.json 实际为 ${pkgCount}（片段："${m[0]}"）`
         );
       }
+    }
+
+    // 校验 docs/pi.md 扩展包清单表格与 settings.json packages 集合完全一致
+    const piDocText = readText("docs/pi.md");
+    const pkgSectionMatch = piDocText.match(
+      /##\s+扩展包清单[^\n]*\r?\n([\s\S]*?)(?=\r?\n##\s+|$)/
+    );
+    assert(
+      Boolean(pkgSectionMatch),
+      "doc-packages",
+      "docs/pi.md 缺少「## 扩展包清单」章节"
+    );
+    if (pkgSectionMatch) {
+      const docPackages = [
+        ...pkgSectionMatch[1].matchAll(/^\|\s*`((?:npm|git):[^`]+)`\s*\|/gm),
+      ].map((m) => m[1]);
+      const settingsSet = new Set(settings.packages);
+      const docSet = new Set(docPackages);
+
+      assert(
+        docPackages.length === docSet.size,
+        "doc-packages",
+        "docs/pi.md 扩展包清单中存在重复项"
+      );
+      const missingInDoc = settings.packages.filter((p) => !docSet.has(p));
+      const extraInDoc = docPackages.filter((p) => !settingsSet.has(p));
+      assert(
+        missingInDoc.length === 0,
+        "doc-packages",
+        `docs/pi.md 扩展包清单遗漏了 settings.json 中的包：${missingInDoc.join(", ")}`
+      );
+      assert(
+        extraInDoc.length === 0,
+        "doc-packages",
+        `docs/pi.md 扩展包清单包含 settings.json 中不存在的包：${extraInDoc.join(", ")}`
+      );
     }
   }
 

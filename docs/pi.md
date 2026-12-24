@@ -60,6 +60,26 @@
 > - 这仅是 pi 客户端的预算策略，无法替代服务端的硬性配额。
 > - **本地或小参数模型需按真实上限填写**（如 32k/128k 模型不可再盲目砍半，否则会过度压缩可用空间）。
 
+## 扩展包清单（13 个）
+
+`home/.pi/agent/settings.json` 的 `packages` 字段共列出 13 个扩展包，首次启动 `pi` 时会自动安装。其中三个 `@ssk_dev/*-lean` / `-slim` 包的核心取舍是**大幅压缩注入系统提示词的工具/文档描述**，减少每轮固定 token 开销：
+
+| 扩展包 | 职责 | 裁剪说明 |
+|---|---|---|
+| `npm:pi-observational-memory` | 分层观测记忆（25k 观察 / 50k 反思 / 按比例压缩） | 核心记忆机制；长会话强烈建议保留 |
+| `npm:@amaster.ai/pi-channels` | 飞书 / 钉钉 / 企微 / Webhook 消息通道 | 不需要移动端通知可移除（并同步移除提醒包） |
+| `git:github.com/Echokovo/pi-ask-channel-reminder` | `ask_user_question` 超时未答时经 `pi-channels` 推提醒 | 依赖 `pi-channels` 与提问包；不用提醒可移除或在顶层设 `enabled: false` |
+| `git:github.com/Echokovo/pi-update-summary` | 按需抓取待更新扩展包变更日志并由模型汇总 | 运维便利工具，可按需移除 |
+| `npm:pi-token-speed` | 滑动窗口统计输出速度（tok/s）、耗时与 TTFT | 纯状态显示，可按需移除（并删 `tokenSpeed` 配置） |
+| `git:github.com/Echokovo/pi-ssh-tools` | 显式 `/ssh` 远程文件/命令工具，不替换本机工具 | 无远程主机操作需求可移除 |
+| `npm:@ssk_dev/pi-docs-slim` | 默认从系统提示词剔除 Pi 内置文档指引（需要时 `/pi` 加载） | 上下文精简项，建议保留 |
+| `npm:@ssk_dev/rpiv-ask-user-question-lean` | 结构化交互提问（`ask_user_question`），精简工具描述 | 交互确认核心，建议保留 |
+| `npm:@ssk_dev/pi-web-access-lean` | 单工具收口联网检索、网页摘要与本地 PDF 读取（`web_access`） | 联网与 PDF 读取依赖，可按需移除 |
+| `npm:@ssk_dev/pi-subagents-lean` | 单工具收口子代理调度与 Git worktree 隔离（`subagent`） | 子代理治理核心，建议保留 |
+| `npm:@luan.sh/pi-collapse-transcript` | 将连续工具活动折叠为可展开分组 | 视图降噪核心；卸载时需同步删除 `extensions/` 下两个配套本地扩展 |
+| `npm:pi-invisible-continue` | 无痕续跑：不向模型注入可见用户消息即可恢复 agent 循环 | 适合流中断或暂停后静默接续，可按需移除 |
+| `git:github.com/Echokovo/pi-hide-hf` | 存在 `HF_TOKEN` 时在 `/model` 隐藏 HuggingFace 模型并禁用远端目录拉取 | 未设置 `HF_TOKEN` 或需要 HF 模型时可移除 |
+
 ## `settings.json` 关键配置拆解
 
 ### 工具裁剪与安全边界
@@ -122,7 +142,7 @@
 
 - **单向输出（`eventMode: "off"`）**：仅向外推送长任务完成或挂起提问通知，不接收入站消息，防止外部消息触发本地操作。飞书适配器本身的应用凭据不写入 `settings.json`，需另按 `@amaster.ai/pi-channels` 文档配置。
 - **超时防死锁**：交互提问（`ask_user_question`）挂起 3 分钟且终端无按键时，自动向移动端推送提醒；若等待期间有按键输入则顺延至 6 分钟（`afterActivityMs` 默认 `2 × afterMs`），将 `resetOnActivity` 设为 `false` 可切回纯计时模式。
-- `pi-ask-reminder` 未配置时默认启用（`enabled: true`、`route: "ops"`、`afterMs: 180000`、`repeatMs: 0`、`maxReminders: 1`、`includeDescriptions: false`、`maxChars: 1500`），示例不再重复默认值；不需要提醒时把 `enabled` 设为 `false`。
+- `pi-ask-reminder` 未配置时默认启用（`enabled: true`、`route: "ops"`、`afterMs: 180000`、`repeatMs: 0`、`maxReminders: 1`、`includeDescriptions: false`、`maxChars: 1500`），示例不再重复默认值；不需要提醒时在 `settings.json` 顶层显式加入 `"pi-ask-reminder": { "enabled": false }`。
 - 作为 Orca worker 运行时不发通知，阻塞统一经 Orca 回报给 agy（见 [README §5](../README.md#5-orca多会话运行时与调度)）。
 
 ## 子代理治理
@@ -132,7 +152,7 @@
 1. **`Explore.md`（只读探索）**
    - 仅开放 `read`、`bash`、`grep`、`find`、`ls`。
    - 使用 `prompt_mode: replace`，替换为独立分析器提示词；`bash` 仍能重定向写文件，只读靠提示词约束，不是沙箱。
-   - 提示词中的只读命令示例偏 POSIX（`ls`/`find`/`cat` 等）；在 Windows 原生非 Git Bash 环境下可按需调整该清单。
+   - 提示词中 `bash` 仅允许 `ls`、`git status`、`git log`、`git diff`（`find`/`grep`/`cat` 均要求走内置工具），偏 POSIX 的部分主要是 `ls` 与 `/tmp` 禁令；在 Windows 原生非 Git Bash 环境下可按需微调。
    - 通过 `exclude_extensions` 剔除 ssh、ask、记忆系统、网页检索等无关扩展，降低单次启动体积。
 2. **`general-purpose.md`（通用子代理）**
    - 使用 `prompt_mode: append`，保留基础逻辑并叠加 worker 约束：按章节名屏蔽全局 `AGENTS.md` 中「运行模式与工具触发」里主会话/子代理分工与飞书通知条目，直接向主会话返回精炼结论。`AGENTS.md` 改章节标题时需同步该文件，否则屏蔽失效。

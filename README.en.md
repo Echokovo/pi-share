@@ -9,6 +9,8 @@ The pi config targets **Pi 1.10.0** (all listed settings work on 1.6.1+).
 > 🧭 **Contents**: [1. Workflow overview](#1-workflow-overview) · [2. Quick start](#2-quick-start) · [3. pi](#3-pi-execution--daily-tasks) · [4. agy](#4-agy-planning--orchestration) · [5. Orca](#5-orca-multi-session-runtime--orchestration) · [6. Shared layer](#6-shared-layer-skills--rules) · [Repository layout](#repository-layout)
 >
 > The extension stack, subagents, memory scheduling, and budget rules are **general and reusable**. A few machine-specific entries in the author's live rule files are listed in [Post-install checklist](#post-install-checklist) so you can trim them cleanly.
+>
+> **Language note**: Deep-dive component guides under `docs/` are currently in Chinese.
 
 ---
 
@@ -64,7 +66,7 @@ Follow these three steps strictly:
 
 ### Step 1: Prepare dependencies & extension list
 
-With `git` and `npm` available, no per-package `pi install` is needed: all 13 packages are already listed under `packages` in `home/.pi/agent/settings.json`, and the first `pi` launch after Step 2 installs missing ones automatically (network required; failures appear as startup warnings and are skipped — restart to retry or run the suggested `pi install <source>`).
+Verify **Pi ≥ 1.10.0** (`pi --version`) along with `git` and `npm`. No per-package `pi install` is needed: all 13 packages are already listed under `packages` in `home/.pi/agent/settings.json`, and the first `pi` launch after Step 2 installs missing ones automatically (network required; failures appear as startup warnings and are skipped — restart to retry or run the suggested `pi install <source>`).
 
 Four companion extensions maintained by the author each have dedicated docs and previews:
 
@@ -114,7 +116,7 @@ Copy-Item -Recurse -Force home\.pi\agent\* "$HOME\.pi\agent\"
 Review these two groups after copying:
 
 **1. Required functional checks**
-- **`settings.json` → `pi-channels` / `pi-ask-reminder`**: replace `recipient` with your own chat ID and configure adapter credentials per `@amaster.ai/pi-channels` docs. **If you do not need notifications yet, set `pi-ask-reminder.enabled` to `false`** so placeholder routes do not error on timeout.
+- **`settings.json` → `pi-channels` / `pi-ask-reminder`**: replace `recipient` with your own chat ID and configure adapter credentials per `@amaster.ai/pi-channels` docs. **If you do not need notifications yet, disable timeout reminders explicitly** — because `settings.json` omits the enabled-by-default `pi-ask-reminder` block, add `"pi-ask-reminder": { "enabled": false }` at the top level so placeholder routes do not error on timeout.
 - **`web-search.json`**: `allowRemoteHostedProviders: true` sends target URLs to Jina's hosted reader; set it to `false` for private/intranet URLs, and remove `exaApiKey` if you do not use Exa.
 
 **2. Author machine-specific rules & preferences (trim freely)**
@@ -129,9 +131,11 @@ Review these two groups after copying:
   - Feishu notification format and Orca worker rules (active only when launched as a supervised Orca worker; delete the section if you do not use Orca).
 - **`home/.pi/agent/settings.json`**: aesthetic and ergonomics choices (`theme`, `defaultThinkingLevel`, `tokenSpeed`, and `terminal.images` — already set to cross-platform `"auto"`, switch to `"kitty"` if your terminal uses the Kitty graphics protocol).
 
-### Step 3: Set environment variables
+### Step 3: Configure models & environment variables
 
-Background compaction and summaries default to DeepSeek Flash; Exa web search requires its own API key (on Linux / macOS / WSL2, add to `~/.bashrc` or `~/.zshrc`):
+The repo's `settings.json` omits `defaultProvider` and `defaultModel`; if this is a fresh `pi` setup, configure your main-session provider via `/login` or the corresponding provider API key after launching `pi`.
+
+Background compaction, subagents, and summaries default to DeepSeek Flash; Exa web search requires its own API key (on Linux / macOS / WSL2, add to `~/.bashrc` or `~/.zshrc`):
 
 ```bash
 export DEEPSEEK_API_KEY="your-deepseek-key"
@@ -177,7 +181,7 @@ Three core goals drive the pi setup:
 
 ![pi-share architecture: three-tier model routing and 500k context window cap](docs/assets/architecture-en.svg)
 
-Full config breakdown (cheap-model routing table, `models.json` 500k example, `settings.json` flags, subagent governance via `@ssk_dev/pi-subagents-lean`, and global rules summary) is documented in [`docs/pi.md`](docs/pi.md) (Chinese).
+Full config breakdown (all 13 packages, cheap-model routing table, `models.json` 500k example, `settings.json` flags, subagent governance via `@ssk_dev/pi-subagents-lean`, and global rules summary) is documented in [`docs/pi.md`](docs/pi.md).
 
 ---
 
@@ -224,16 +228,15 @@ Linux / WSL · orca-serve.service (user unit, auto-attaches --web-client-root)
 
 ### 6.1 Skills
 
-Skills are not committed to this repo and are separated by visibility:
+Skills are not committed to this repo and are separated by visibility so agy-only descriptions never enter pi's context:
 
-| Directory | Visibility | Author's current setup |
+| Directory | Visibility | Rule of thumb |
 |---|---|---|
-| `~/.agents/skills/` | Shared by pi and agy | Empty; no grill or stylebook skills installed |
-| `~/.gemini/config/skills/` | agy only | Always-on: `orca-cli`, `orchestration`, `google-developer-docs`, `microsoft-writing-style`; manual only (`disable-model-invocation: true`): `gemini-frontend-design`, `code-review-and-quality` |
+| `~/.agents/skills/` | Shared by pi and agy | Shared skills only; kept empty in the author's setup (agy uses built-in `/grill-me`) |
+| `~/.gemini/config/skills/` | agy only | agy-specific skills (such as `orca-cli`, `orchestration`, writing stylebooks, and manual-only skills) |
 
-- **Design critique**: no external grill skills are installed; agy's built-in `/grill-me` command is used directly, keeping `~/.agents/skills/` empty so those descriptions never enter pi's context.
-- **agy-only skills**: `orca-cli` and `orchestration` come from Orca (`orca skills install --skill orca-cli --skill orchestration --agent antigravity`, updated via `orca skills update`), kept only under `~/.gemini/config/skills/`. `google-developer-docs` and `microsoft-writing-style` come from `Neeeophytee/agent-stylebooks`; `gemini-frontend-design` and `code-review-and-quality` are manual-only.
-- **Invocation**: always-on skills trigger automatically from their descriptions; skills with `disable-model-invocation: true` are invoked manually via `/<skill-name>`. If an Orca upgrade writes `orca-cli` / `orchestration` back into `~/.agents/skills/`, move them back to `~/.gemini/config/skills/`.
+- **Invocation**: always-on skills trigger automatically from their descriptions; skills that should only run on demand add `disable-model-invocation: true` in `SKILL.md` frontmatter and are called via `/<skill-name>`.
+- **Full list & install commands**: see [`docs/agy.md`](docs/agy.md#skills-清单与安装) for the author's exact agy skill list, sources, install/update commands (including the `orca` vs. Linux server `orca-ide` CLI name), and post-upgrade directory cleanup.
 
 ### 6.2 Rule hierarchy
 

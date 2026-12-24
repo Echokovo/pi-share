@@ -90,7 +90,7 @@
 - **`"fullscreenExitOutput": "resume-hint"`**：退出全屏时打印恢复会话命令，方便接续。
 - **视图补位扩展**（负责“历史如何折叠/展示”，与 `treeFilterMode` 互不替代）：
   - `@luan.sh/pi-collapse-transcript`：把连续的工具活动折叠成可展开分组。
-  - 随仓库附带的配套本地扩展（`home/.pi/agent/extensions/`）：`pi-libtui-appearance.ts` 改写 libtui 外观；`standalone-tools.ts` + `standalone-tools.json` 让指定工具及结果含图片的 `read` 调用脱离折叠组单独渲染。二者绑定 `pi-collapse-transcript` 内部结构，卸载该包时需一并删除。
+  - 随仓库附带的配套本地扩展（`home/.pi/agent/extensions/`）：`pi-libtui-appearance.ts` 改写 libtui 外观；`standalone-tools.ts` + `standalone-tools.json` 让指定工具及结果含图片的 `read` / `codemode` 调用脱离折叠组单独渲染，并绕过 libtui 对 `codemode` renderer 的替换以保留 Pi 原生渲染（不强制展开，跟随 Pi 自身状态）。二者绑定 `pi-collapse-transcript` 内部结构，卸载该包时需一并删除。
 
 ### 记忆调度（pi-observational-memory）
 

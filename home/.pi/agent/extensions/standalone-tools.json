@@ -1,5 +1,6 @@
 {
   "tools": ["ask_user_question"],
-  "imageTools": ["read"],
-  "expand": true
+  "imageTools": ["read", "codemode"],
+  "expand": false,
+  "noExpand": ["codemode"]
 }

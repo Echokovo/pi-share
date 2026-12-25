@@ -221,6 +221,8 @@ Linux / WSL · orca-serve.service（user unit，自动附带 --web-client-root�
 
 > 仅需终端内多开几个 pane 时，使用 tmux 或 Zellij 这类通用复用器即可；但跨 agent 调度依赖 Orca。
 
+可选扩展 **Bots**：Orca 还可托管常驻值守 bot——以定时自动化、编排派发（`orchestration send --to bot:`）或飞书 / Lark 消息为入口，详见 [`docs/orca.md`](docs/orca.md#bots可选定时值守与消息入口)。
+
 服务端安装、Web bundle 落位、配对、浏览器客户端与已知限制见 [`docs/orca.md`](docs/orca.md)。
 
 ---

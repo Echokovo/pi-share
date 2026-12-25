@@ -13,6 +13,23 @@ Orca 并非只能按无头服务端运行，请按自己的实际环境选择其
 
 > 若仅需单机终端多开 pane、不需要跨 agent 调度，直接使用 tmux / Zellij 即可，不必部署 Orca。
 
+## Bots（可选）：定时值守与消息入口
+
+bot 是 Orca 内的常驻 agent 身份：每个 bot 有自己的工作目录（`SOUL.md` 人格、`MEMORY.md` 记忆、`skills/` 技能）、绑定一个具体 agent（如 `pi`、`antigravity`），可被三类入口唤醒（命令示例用 Linux 服务端 CLI 名 `orca-ide`，桌面端为 `orca`）：
+
+| 入口 | 配置方式 | 典型场景 |
+|---|---|---|
+| 定时自动化 | `orca-ide automations create --bot <name> --trigger <cron> --results-to ...` | 周期巡检、每周上下文采集 |
+| 编排派发 | `orca-ide orchestration send --to bot:<name> --type handoff` 或 `--type question` | agy / pi 主会话把任务交给 bot 或向它提问 |
+| 聊天消息 | 飞书 / Lark、Slack 等连接器 | 私聊或群内 @bot 直接派活 |
+
+bot 被唤醒后用 `orca-ide bot reply` 在唤醒它的会话里回帖（支持文本、文件附件、按钮与交互卡片）；常用管理命令还有 `bot list`、`bot create`、`bot set`、`bot chats` 等。
+
+**作者本机两个脱敏示例**（bot 工作目录与全部状态数据属本机私有，不随仓库分发）：
+
+- **定时总结**（绑定 `antigravity`）：每周五下午由自动化只读采集多个研究仓库的本周提交事实，打包投递到主会话；主人确认后由主会话定稿周报、导出 Word 并本地提交。
+- **微信文件助手**（绑定 `pi`）：作为文件中转入口，接收手机侧微信账号转发到本机的文件，再按指令整理或投递。
+
 ---
 
 以下章节记录作者在 **WSL2 服务端 + Windows 浏览器** 下的无头部署实践；服务端命令基于 Linux（WSL2 与原生 Linux 通用），客户端使用任意 Chromium 内核浏览器的 Web 客户端。在工作流中的角色与拓扑见主文档 §5。

@@ -222,6 +222,8 @@ Linux / WSL · orca-serve.service (user unit, auto-attaches --web-client-root)
 
 > If you only want multiple terminal panes without cross-agent orchestration, tmux or Zellij is sufficient.
 
+Optional add-on **Bots**: Orca can also host resident on-call bots, woken by schedules, orchestration handoffs (`orchestration send --to bot:`), or chat messages via the Feishu / Lark connector — see [`docs/orca.md`](docs/orca.md#bots可选定时值守与消息入口).
+
 ---
 
 ## 6. Shared layer: Skills & rules

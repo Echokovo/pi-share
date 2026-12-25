@@ -189,7 +189,7 @@ Full config breakdown (all 13 packages, cheap-model routing table, `models.json`
 
 agy handles **design discussions and task orchestration**: refine the plan, split tasks, dispatch pi workers through Orca, and review results. Config lives in `home/.gemini/` (synced to `~/.gemini/`); see [`docs/agy.md`](docs/agy.md) for deployment details and the full machine-specific checklist.
 
-- **Global rules (`GEMINI.md`)**: shares collaboration and confirmation discipline with pi's `AGENTS.md`, adds design-discussion conventions, and defaults Orca worker dispatch to `--agent pi` (note: the `--model` values in the author's live `GEMINI.md` are machine-specific — replace or remove them); Pi `--model` IDs must use `provider/id` form.
+- **Global rules (`GEMINI.md`)**: shares hard safety and confirmation boundaries with pi's `AGENTS.md` while staying lighter to curb context growth (on-demand delivery summaries; review workers via summaries/`diff --stat` or a reviewer worker); adds design-discussion conventions and explicit-consent Orca dispatch defaulting to `--agent pi` (note: the `--model` values in the author's live `GEMINI.md` are machine-specific — replace or remove them; Pi `--model` IDs must use `provider/id` form).
 - **Orchestration skills**: `orca-cli` and `orchestration` stay always-on so mentioning Orca triggers dispatch, monitoring, and ask/reply; third-party skill files are not committed (see [§6.1](#61-skills)).
 - **Context trimming**: `config.json` enables `agy-fast` (plugin installed separately) and disables built-in `swarm`; optional `agents/lean.md` restricts tools to 7 basics via `agy --agent lean`.
 
@@ -243,7 +243,7 @@ Skills are not committed to this repo and are separated by visibility so agy-onl
 | Layer | pi | agy | Notes |
 |---|---|---|---|
 | Project rules | Repo root `AGENTS.md` | Repo root `AGENTS.md` | Shared by both; overrides global rules |
-| Global rules | `~/.pi/agent/AGENTS.md` | `~/.gemini/GEMINI.md` | Aligned collaboration & confirmation rules; pi adds worker mode/subagents/notifications, agy adds dispatch defaults |
+| Global rules | `~/.pi/agent/AGENTS.md` | `~/.gemini/GEMINI.md` | Shared safety & confirmation boundaries; pi enforces strict execution rules (worker mode, subagents, notifications), while agy stays lighter (design discussion, summary-first review, explicit-consent Orca dispatch) |
 | Extensions & models | `~/.pi/agent/` | `~/.gemini/config/` | Independent; never migrated across tools |
 
 ---

@@ -187,7 +187,7 @@ pi 配置的核心设计目标有三条：
 
 agy 在工作流中负责**方案讨论与任务调度**：先在 agy 中讨论方案、拆分任务，再通过 Orca 派发 pi worker 执行，最后由 agy 汇总与验收。配置位于 `home/.gemini/`（落位至 `~/.gemini/`），完整说明见 [`docs/agy.md`](docs/agy.md)。
 
-- **全局规则（`GEMINI.md`）**：与 pi 的 `AGENTS.md` 同源的协作与操作确认口径，另约定方案讨论阶段先给判断与推荐项；派发 Orca worker 时默认 `--agent pi`（注意：作者实时 `GEMINI.md` 中附带的 `--model` 为本机私有模型名，使用前请替换或移除），需要审核时另派审核 worker 并优先复用实现者 worktree；Pi 的 `--model` 需使用 `provider/id` 形式。
+- **全局规则（`GEMINI.md`）**：与 pi 的 `AGENTS.md` 共享硬红线与操作确认底线，但整体更轻量（按需简报、验收 worker 优先看摘要/`diff --stat` 或审核 worker，控制主上下文增长）；另约定方案讨论先给判断与推荐项，以及经用户显式同意后再调用 Orca 派发（默认 `--agent pi`，作者实时 `GEMINI.md` 附带的 `--model` 为本机私有模型名，使用前请替换或移除；需要审核时另派审核 worker 并优先复用实现者 worktree；Pi 的 `--model` 需使用 `provider/id` 形式）。
 - **调度能力（skills）**：`orca-cli` 与 `orchestration` 常驻，对话中提到 Orca 即可触发派发、监控与 ask/reply；skill 本体不入库，需单独安装（见 [§6.1](#61-skills)）。
 - **上下文精简**：`config.json` 启用 `agy-fast` 插件、禁用内置 `swarm`；可选 `agents/lean.md` 工具白名单，通过 `agy --agent lean` 启用。
 
@@ -244,7 +244,7 @@ Skills 不随仓库分发，按可见范围分两处存放，避免把仅用于 
 | 层级 | pi | agy | 说明 |
 |---|---|---|---|
 | 项目规则 | 项目根 `AGENTS.md` | 项目根 `AGENTS.md` | 两者共用，优先级高于全局 |
-| 全局规则 | `~/.pi/agent/AGENTS.md` | `~/.gemini/GEMINI.md` | 协作与操作确认口径一致，本机环境各自补充；pi 侧另含 worker 模式、子代理与通知，agy 侧另含派发约定 |
+| 全局规则 | `~/.pi/agent/AGENTS.md` | `~/.gemini/GEMINI.md` | 硬红线与操作确认一致，本机环境各自补充；pi 侧偏严格执行（含 worker 模式、子代理与通知），agy 侧更轻量（偏方案讨论、摘要验收与显式授权的 Orca 派发） |
 | 扩展与模型 | `~/.pi/agent/` | `~/.gemini/config/` | 各自独立，不互相迁移 |
 
 ---

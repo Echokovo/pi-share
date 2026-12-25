@@ -82,7 +82,7 @@ pi 配置基于 **Pi 1.10.0**（所列配置项自 1.6.1 起可用）。
 ```bash
 git clone https://github.com/Echokovo/pi-share.git && cd pi-share
 mkdir -p ~/.pi/agent
-# 注意：会整文件覆盖已有 settings.json（含 defaultProvider / defaultModel / enabledModels 等），老用户建议先备份或只合并字段
+# 注意：会整文件覆盖已有 settings.json（扩展清单、TUI 外观与插件参数等；不含 defaultProvider / defaultModel 等主会话模型配置），老用户建议先备份或只合并字段
 cp -r home/.pi/agent/. ~/.pi/agent/
 ```
 

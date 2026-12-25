@@ -84,7 +84,7 @@ Clone this repository and sync `home/.pi/agent/` into `~/.pi/agent/` (back up an
 ```bash
 git clone https://github.com/Echokovo/pi-share.git && cd pi-share
 mkdir -p ~/.pi/agent
-# Note: overwrites existing settings.json (including defaultProvider / defaultModel / enabledModels); merge selectively if upgrading
+# Note: overwrites the existing settings.json (packages list, TUI appearance, plugin params; no main-session model fields such as defaultProvider/defaultModel); back up or merge selectively if upgrading
 cp -r home/.pi/agent/. ~/.pi/agent/
 ```
 

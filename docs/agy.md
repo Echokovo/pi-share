@@ -64,8 +64,8 @@ ln -sfn "$PWD/home/.gemini/GEMINI.md" ~/.gemini/GEMINI.md
 - **目录约定**：`~/ws` 项目目录与 `/tmp/agy/` 临时目录约定（Windows 原生无 `/tmp/` 习惯路径）。
 - **本机工具与账号**：`docker` / `docker compose`、PaddleOCR-VL（`~/PaddleOCR`）、系统 Chrome `/usr/bin/google-chrome`、全局 `playwright` CLI、`gh`（已登录 `Echokovo`）。
 - **WSL2 Docker 网络限制**：`networkingMode=Mirrored` 下强制 `--network host`（**纯 Linux / macOS / Windows Docker Desktop 用户请务必删除**，否则会影响容器网络行为）。
-- **权限与沙箱**：`sudo` 未开 `NOPASSWD` 的说明（Windows 原生无 `sudo`）。
-- **Orca 派发与私有模型名**：默认 `--agent pi`（不用 Orca 可整条删除）；其中默认 worker 与审核 worker 附带的 `--model` 为作者本机私有模型 ID，使用前请替换为自己可用的 `provider/id`（如 `deepseek/deepseek-flash`）或去掉 `--model`。Pi 的 `--model` 必须是 `provider/id` 形式，裸模型 ID 会被 Orca 拒绝并报 `Agent pi needs a provider/id model`。
+- **权限与沙箱**：`sudo` 未开 `NOPASSWD` 的说明（Windows 原生无 `sudo`）；写 `.git`、写工作区外路径或需联网的命令带 `BypassSandbox: true` 的约定（agy 沙箱特有，不适用可删）。
+- **Orca 派发与私有模型名**：约定仅在用户显式同意或明确要求时调用 Orca，默认派发 `--agent pi`（不用 Orca 可删除派发默认项，但建议保留显式授权规则）；其中默认 worker 与审核 worker 附带的 `--model` 为作者本机私有模型 ID，使用前请替换为自己可用的 `provider/id`（如 `deepseek/deepseek-flash`）或去掉 `--model`。Pi 的 `--model` 必须是 `provider/id` 形式，裸模型 ID 会被 Orca 拒绝并报 `Agent pi needs a provider/id model`。
 
 ## 选装状态栏：`agy-powerline`
 

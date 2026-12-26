@@ -4,12 +4,6 @@
 
 作者日常使用的 AI 编码工作流配置：**Orca** 作为多会话运行时与调度底座，**agy**（Antigravity CLI）负责方案讨论与任务调度，**pi** 负责执行——既直接承接较小的日常任务，也作为 Orca worker 接受 agy 派发。仓库不含私有地址与密钥，**pi 配置开箱可用，并附有每项调优的设计取舍**；agy 与 Orca 可按需接入。
 
-pi 配置基于 **Pi 1.10.0**（所列配置项自 1.6.1 起可用）。
-
-> 🧭 **导航**：[1. 工作流全景](#1-工作流全景) · [2. 快速开始](#2-快速开始) · [3. pi](#3-pi执行与日常任务) · [4. agy](#4-agy方案讨论与调度) · [5. Orca](#5-orca多会话运行时与调度) · [6. 共享层](#6-共享层skills-与规则) · [仓库结构](#仓库结构)
->
-> 扩展清单、子代理、记忆调度与预算策略均**通用可复用**；少数与作者本机环境绑定的偏好集中在[落地检查](#落地检查)，按需删改即可。
-
 ---
 
 ## 1. 工作流全景
@@ -22,24 +16,13 @@ pi 配置基于 **Pi 1.10.0**（所列配置项自 1.6.1 起可用）。
 
 ![pi-share 工作流：Orca 托管运行，agy 讨论方案与调度，pi 执行小任务并接受派发](docs/assets/workflow.svg)
 
-**组件可独立使用**：pi 单独落位即可完整运行；agy 与 pi 的规则互不依赖；Orca 只在需要多会话常驻与跨 agent 调度时接入（仅需终端多开 pane 时，tmux / Zellij 即可替代）。
-
-### 跨平台兼容性速查
-
-| 组件 | Linux / WSL2 | macOS | Windows 原生 | 注意事项 |
-|---|---|---|---|---|
-| **pi** | ✅ 开箱可用 | ✅ 开箱可用 | ✅ 开箱可用 | `home/.pi/agent/` 对应 `%USERPROFILE%\.pi\agent\`；`Explore.md` 的只读命令示例偏 POSIX，Windows 非 Git Bash 环境可按需微调 |
-| **agy** | ✅ 开箱可用 | ✅ 开箱可用 | ✅ 开箱可用 | `home/.gemini/` 对应 `%USERPROFILE%\.gemini\`；`agy-fast`、`agy-powerline` 基于 Node.js 跨平台 |
-| **Orca（桌面端）** | ✅ 官方桌面端 | ✅ 官方桌面端 | ✅ 官方桌面端 | **全套 Windows / macOS / 桌面 Linux 用户优先选此项**，免无头配置 |
-| **Orca（无头服务端 + Web）** | ✅ 原生支持 | ⚠️ 建议改用桌面端 | ⚠️ 服务端需 Linux/WSL，浏览器可跑在 Windows | 仅 WSL2 + Windows 访问 `127.0.0.1` 需 `.wslconfig` 的 `networkingMode=Mirrored` |
+**组件可独立使用**：pi 单独落位即可完整运行；agy 与 pi 的规则互不依赖；Orca 只在需要多会话常驻与跨 agent 调度时接入。
 
 ---
 
-## 2. 快速开始
+## 2. 快速开始（pi 落位，agy / Orca 可选）
 
-以下步骤落位 pi 配置（工作流的执行层，可单独使用）；agy 与 Orca 的部署见[步骤 4](#步骤-4按需接入-agy-与-orca)。
-
-> 🌐 **环境说明**：正文默认命令以 bash（Linux / WSL2 / macOS）为例，步骤 2、步骤 3 均折叠附带 **Windows 原生（PowerShell）** 等效命令。`home/` 下的 JSON / Markdown 配置本身跨平台；其中 `AGENTS.md` 与 `GEMINI.md` 是作者本机真实使用的规则文件，含少量 WSL2 / 本机工具约定，见[落地检查](#落地检查)按需删改即可。
+本仓库 **pi 单独开箱可用**——pi 是工作流的执行层，步骤 1–3 即完成其落位；agy 与 Orca 是工作流的扩展件，跑通 pi 后随时可按[步骤 4](#步骤-4按需接入-agy-与-orca)接入。想让 agent 探测环境并代劳全部选择（含组件范围）？展开下方折叠块。
 
 <details>
 <summary>💡 <strong>让 Agent 代劳？</strong>点击展开一键安装提示词（复制发给 pi / agy / OpenCode / Claude Code 即可）</summary>
@@ -61,6 +44,8 @@ pi 配置基于 **Pi 1.10.0**（所列配置项自 1.6.1 起可用）。
 ```
 
 </details>
+
+> 🌐 **环境说明**：命令默认以 bash（Linux / WSL2 / macOS）为例，步骤 2、步骤 3 均折叠附带 **Windows 原生（PowerShell）** 等效命令；`home/` 配置本身跨平台，`AGENTS.md` / `GEMINI.md` 中的本机特有约定见[落地检查](#落地检查)按需删改，各组件支持情况见[跨平台兼容性速查](#跨平台兼容性速查)。
 
 ### 步骤 1：准备依赖与扩展清单
 
@@ -103,7 +88,7 @@ Copy-Item -Recurse -Force home\.pi\agent\* "$HOME\.pi\agent\"
 
 </details>
 
-> 💡 **可选符号链接（Linux / macOS / WSL2）**：若希望修改仓库规则后即时生效，可将 `AGENTS.md` 改为符号链接（代价：仓库目录移动或删除后会静默断链）：
+> 💡 **可选符号链接（Linux / macOS / WSL2）**：仅建议在 **fork 后自维护**或**与作者环境一致**且希望修改仓库规则后即时生效时使用（代价：仓库目录移动或删除后会静默断链）；若需按下方「落地检查」删改本机条目，请直接保留复制文件，不要建软链以免改脏仓库工作区：
 >
 > ```bash
 > ln -sfn "$PWD/home/.pi/agent/AGENTS.md" ~/.pi/agent/AGENTS.md
@@ -117,7 +102,8 @@ Copy-Item -Recurse -Force home\.pi\agent\* "$HOME\.pi\agent\"
 - **`settings.json` → `pi-channels` / `pi-ask-reminder`**：使用飞书通知时，将 `recipient` 替换为你的 chat ID，并按 `@amaster.ai/pi-channels` 文档单独配置飞书适配器凭据；**暂不需要通知时务必关闭超时提醒**——由于 `settings.json` 省略了默认启用的 `pi-ask-reminder` 字段，请在顶层显式加入 `"pi-ask-reminder": { "enabled": false }`，避免默认占位配置在超时提醒时报错。
 - **`web-search.json`**：`allowRemoteHostedProviders: true` 会将抓取目标 URL 发给 Jina 远端托管服务，访问内网或敏感地址时可设为 `false`；不使用 Exa 时移除 `exaApiKey` 字段即可。
 
-**2. 作者本机特有约定与外观偏好（按需删改，不影响其余配置生效）**
+<details>
+<summary><strong>2. 作者本机特有约定与外观偏好（按需删改，不影响其余配置生效）</strong></summary>
 
 > [`home/.pi/agent/AGENTS.md`](home/.pi/agent/AGENTS.md) 是作者本机真实使用的规则文件，包含若干仅适用于作者 WSL2 环境的条目；**全套 Windows、macOS、纯 Linux 或未装对应工具的机器，请将下列不适用条目整条删除或替换为本机等效约定**。
 
@@ -128,6 +114,8 @@ Copy-Item -Recurse -Force home\.pi\agent\* "$HOME\.pi\agent\"
   - `sudo` 未开 `NOPASSWD` 说明（Windows 原生无 `sudo`）；
   - 飞书通知格式与 Orca worker 模式（worker 模式仅在被 Orca 拉起时生效，不用 Orca 可整节删除）。
 - **`home/.pi/agent/settings.json`**：`theme`、`defaultThinkingLevel`、`tokenSpeed`、`terminal.images`（默认已设为跨平台的 `"auto"`，使用支持 Kitty 图片协议的终端可按需改为 `"kitty"`）等外观与交互偏好。
+
+</details>
 
 ### 步骤 3：配置模型与环境变量
 
@@ -274,6 +262,22 @@ home/                  # 镜像 home 布局，落位即 cp 到 ~；不要在仓�
     ├── GEMINI.md      # 全局规则
     └── config/        # config.json（禁 swarm、启用 agy-fast）、agents/lean.md
 ```
+
+---
+
+## 跨平台兼容性速查
+
+<details>
+<summary>🌐 展开兼容性矩阵（pi / agy / Orca × Linux / macOS / Windows）</summary>
+
+| 组件 | Linux / WSL2 | macOS | Windows 原生 | 注意事项 |
+|---|---|---|---|---|
+| **pi** | ✅ 开箱可用 | ✅ 开箱可用 | ✅ 开箱可用 | `home/.pi/agent/` 对应 `%USERPROFILE%\.pi\agent\`；`Explore.md` 的只读命令示例偏 POSIX，Windows 非 Git Bash 环境可按需微调 |
+| **agy** | ✅ 开箱可用 | ✅ 开箱可用 | ✅ 开箱可用 | `home/.gemini/` 对应 `%USERPROFILE%\.gemini\`；`agy-fast`、`agy-powerline` 基于 Node.js 跨平台 |
+| **Orca（桌面端）** | ✅ 官方桌面端 | ✅ 官方桌面端 | ✅ 官方桌面端 | **全套 Windows / macOS / 桌面 Linux 用户优先选此项**，免无头配置 |
+| **Orca（无头服务端 + Web）** | ✅ 原生支持 | ⚠️ 建议改用桌面端 | ⚠️ 服务端需 Linux/WSL，浏览器可跑在 Windows | 仅 WSL2 + Windows 访问 `127.0.0.1` 需 `.wslconfig` 的 `networkingMode=Mirrored` |
+
+</details>
 
 ---
 

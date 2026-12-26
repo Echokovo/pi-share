@@ -45,17 +45,17 @@
   <rect x="374" y="52" width="518" height="44" rx="8" fill="url(#greenGrad)" stroke="#a6e3a166"/>
   <text x="392" y="71" fill="#a6e3a1" font-size="12.5" font-weight="700" class="t">子代理（Explore / general-purpose）</text>
   <text x="392" y="88" fill="#a6adc8" font-size="11" class="t">广度代码检索、大输出执行、可选 Git worktree 隔离</text>
-  <text x="876" y="78" fill="#a6e3a1" font-size="11.5" text-anchor="end" class="m">deepseek-flash:off</text>
+  <text x="876" y="78" fill="#a6e3a1" font-size="11.5" text-anchor="end" class="m">deepseek-flash:low</text>
 
   <rect x="374" y="104" width="518" height="44" rx="8" fill="url(#greenGrad)" stroke="#a6e3a166"/>
   <text x="392" y="123" fill="#a6e3a1" font-size="12.5" font-weight="700" class="t">网页检索摘要（web_access）</text>
   <text x="392" y="140" fill="#a6adc8" font-size="11" class="t">Exa / Jina 抓取后的正文归纳与提炼，不污染主上下文</text>
-  <text x="876" y="130" fill="#a6e3a1" font-size="11.5" text-anchor="end" class="m">deepseek-flash:off</text>
+  <text x="876" y="130" fill="#a6e3a1" font-size="11.5" text-anchor="end" class="m">deepseek-flash:low</text>
 
   <rect x="374" y="156" width="518" height="44" rx="8" fill="url(#greenGrad)" stroke="#a6e3a166"/>
   <text x="392" y="175" fill="#a6e3a1" font-size="12.5" font-weight="700" class="t">长期观测记忆（observational-memory）</text>
   <text x="392" y="192" fill="#a6adc8" font-size="11" class="t">25k 即时观察 · 50k 阶段反思 · 触发压缩时保留 ~10k 高密度记忆池</text>
-  <text x="876" y="182" fill="#a6e3a1" font-size="11.5" text-anchor="end" class="m">deepseek-flash:off</text>
+  <text x="876" y="182" fill="#a6e3a1" font-size="11.5" text-anchor="end" class="m">deepseek-flash:low</text>
 
   <!-- Divider -->
   <line x1="28" y1="222" x2="892" y2="222" stroke="#2b2e42" stroke-width="1"/>

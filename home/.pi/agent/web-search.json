@@ -11,5 +11,5 @@
     "trustEnvProxy": true
   },
   "workflow": "auto-summary",
-  "summaryModel": "deepseek/deepseek-flash:off"
+  "summaryModel": "deepseek/deepseek-flash:low"
 }

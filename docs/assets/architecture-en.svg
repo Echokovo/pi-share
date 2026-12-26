@@ -42,17 +42,17 @@
   <rect x="374" y="52" width="518" height="44" rx="8" fill="url(#greenGrad)" stroke="#a6e3a166"/>
   <text x="392" y="71" fill="#a6e3a1" font-size="12.5" font-weight="700" class="t">Subagents (Explore / general-purpose)</text>
   <text x="392" y="88" fill="#a6adc8" font-size="11" class="t">Broad read-only search, noisy tasks, optional Git worktree isolation</text>
-  <text x="876" y="78" fill="#a6e3a1" font-size="11.5" text-anchor="end" class="m">deepseek-flash:off</text>
+  <text x="876" y="78" fill="#a6e3a1" font-size="11.5" text-anchor="end" class="m">deepseek-flash:low</text>
 
   <rect x="374" y="104" width="518" height="44" rx="8" fill="url(#greenGrad)" stroke="#a6e3a166"/>
   <text x="392" y="123" fill="#a6e3a1" font-size="12.5" font-weight="700" class="t">Web Search Summaries (web_access)</text>
   <text x="392" y="140" fill="#a6adc8" font-size="11" class="t">Summarizes Exa / Jina fetches without bloating the main context</text>
-  <text x="876" y="130" fill="#a6e3a1" font-size="11.5" text-anchor="end" class="m">deepseek-flash:off</text>
+  <text x="876" y="130" fill="#a6e3a1" font-size="11.5" text-anchor="end" class="m">deepseek-flash:low</text>
 
   <rect x="374" y="156" width="518" height="44" rx="8" fill="url(#greenGrad)" stroke="#a6e3a166"/>
   <text x="392" y="175" fill="#a6e3a1" font-size="12.5" font-weight="700" class="t">Observational Memory (observe / reflect)</text>
   <text x="392" y="192" fill="#a6adc8" font-size="11" class="t">Observe at 25k · Reflect at 50k · Compact to ~10k observation pool</text>
-  <text x="876" y="182" fill="#a6e3a1" font-size="11.5" text-anchor="end" class="m">deepseek-flash:off</text>
+  <text x="876" y="182" fill="#a6e3a1" font-size="11.5" text-anchor="end" class="m">deepseek-flash:low</text>
 
   <line x1="28" y1="222" x2="892" y2="222" stroke="#2b2e42" stroke-width="1"/>
 

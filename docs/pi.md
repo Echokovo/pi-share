@@ -8,13 +8,13 @@
 
 ## 便宜模型分流
 
-主会话通常选用旗舰推理模型，而以下三类后台高频任务**主要负责归纳、检索与常规执行**，统一绑定为 `deepseek-flash` 并关闭 thinking：
+主会话通常选用旗舰推理模型，而以下三类后台高频任务**主要负责归纳、检索与常规执行**，统一绑定为 `deepseek-flash`（`thinking: low`）：
 
 | 触发场景 | 配置文件与字段 | 绑定值 |
 |---|---|---|
-| **子代理任务**（Explore / general-purpose） | `~/.pi/agent/agents/*.md` 的 frontmatter | `model: deepseek/deepseek-flash`<br>`thinking: off` |
-| **网页检索摘要**（web_access） | `~/.pi/agent/web-search.json` 的 `summaryModel` | `"deepseek/deepseek-flash:off"` |
-| **长期记忆提炼**（观察 / 反思） | `settings.json` 的 `observational-memory.model` | `provider: deepseek`<br>`id: deepseek-flash`<br>`thinking: off` |
+| **子代理任务**（Explore / general-purpose） | `~/.pi/agent/agents/*.md` 的 frontmatter | `model: deepseek/deepseek-flash`<br>`thinking: low` |
+| **网页检索摘要**（web_access） | `~/.pi/agent/web-search.json` 的 `summaryModel` | `"deepseek/deepseek-flash:low"` |
+| **长期记忆提炼**（观察 / 反思） | `settings.json` 的 `observational-memory.model` | `provider: deepseek`<br>`id: deepseek-flash`<br>`thinking: low` |
 
 > 📌 **关键前提**：
 > - 模型 ID 需通过 pi 内置 `/model` 确认存在。
@@ -110,7 +110,7 @@
 - **`"fullscreenExitOutput": "resume-hint"`**：退出全屏时打印恢复会话命令，方便接续。
 - **视图补位扩展**（负责“历史如何折叠/展示”，与 `treeFilterMode` 互不替代）：
   - `@luan.sh/pi-collapse-transcript`：把连续的工具活动折叠成可展开分组。
-  - 随仓库附带的配套本地扩展（`home/.pi/agent/extensions/`）：`pi-libtui-appearance.ts` 改写 libtui 外观；`standalone-tools.ts` + `standalone-tools.json` 让指定工具及结果含图片的 `read` / `codemode` 调用脱离折叠组单独渲染，并绕过 libtui 对 `codemode` renderer 的替换以保留 Pi 原生渲染（不强制展开，跟随 Pi 自身状态）。二者绑定 `pi-collapse-transcript` 内部结构，卸载该包时需一并删除。
+  - 随仓库附带的配套本地扩展（`home/.pi/agent/extensions/`）：`pi-libtui-appearance.ts` 改写 libtui 外观；`standalone-tools.ts` + `standalone-tools.json` 让 `ask_user_question` 及结果含图片的 `read` / `codemode` 调用脱离折叠组单独渲染，并通过 `noExpand: ["codemode"]` 绕过 libtui 对 `codemode` renderer 的替换以保留 Pi 原生渲染（不强制展开，跟随 Pi 自身状态）。二者绑定 `pi-collapse-transcript` 内部结构，卸载该包时需一并删除。
 
 ### 记忆调度（pi-observational-memory）
 
@@ -121,7 +121,7 @@
 "compactAfterTokensRatio": 0.4,
 "observerChunkMaxTokens": 120000,
 "agentMaxTurns": 8,
-"model": { "provider": "deepseek", "id": "deepseek-flash", "thinking": "off" },
+"model": { "provider": "deepseek", "id": "deepseek-flash", "thinking": "low" },
 "showWorkerNotifications": false
 ```
 
@@ -161,9 +161,12 @@
    - 设置 `enabled: false`。方案规划在 agy 或 pi 主会话中完成，避免多代理分叉发散。
 
 **系统级并发隔离（`subagents.json`）**：
-- `worktreeIsolation`（默认 `true`）：支持按需启用 Git worktree 隔离（调用时传 `isolation: "worktree"` 或在子代理 frontmatter 中声明，默认仍在当前工作树运行），便于多任务并发修改互不干扰；Orca worker 模式下禁用，由 Orca 统一管理 worktree。
+- `worktreeIsolation`（默认 `true`，未显式写入文件）：支持按需启用 Git worktree 隔离（调用时传 `isolation: "worktree"` 或在子代理 frontmatter 中声明，默认仍在当前工作树运行），便于多任务并发修改互不干扰；Orca worker 模式下禁用，由 Orca 统一管理 worktree。
+- `"maxConcurrent": 5` & `"maxConcurrentForeground": 5`：限制并发子代理数量上限。
 - `"maxSubagentDepth": 1` & `"fallbackSubagent": "none"`：禁止代理嵌套调用与隐式回退。
 - `"scopeModels": true`：子代理只能使用 `enabledModels` 白名单内的模型，白名单外的模型会直接拒派。
+- `"schedulingEnabled": false` / `"workflowsEnabled": false` / `"agentMentions": "off"`：关闭未使用的定时调度、工作流与 `@` 提及入口，保持工具面精简、避免误触发。
+- `"reportUsage": true` / `"showModel": true` / `"showCost": true`：回报子代理所用模型与用量成本，便于核对廉价模型分流效果。
 
 ## 全局工作约定
 

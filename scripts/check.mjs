@@ -214,9 +214,9 @@ function checkJsonConfigs() {
     assert(
       omModel.provider === "deepseek" &&
         omModel.id === "deepseek-flash" &&
-        omModel.thinking === "off",
+        omModel.thinking === "low",
       "config",
-      `settings.json observational-memory.model 应为 deepseek/deepseek-flash (thinking: off)，当前为 ${JSON.stringify(omModel)}`
+      `settings.json observational-memory.model 应为 deepseek/deepseek-flash (thinking: low)，当前为 ${JSON.stringify(omModel)}`
     );
     assert(
       om.showWorkerNotifications === false,
@@ -250,9 +250,9 @@ function checkJsonConfigs() {
   const webSearch = parsed.get("home/.pi/agent/web-search.json");
   if (webSearch) {
     assert(
-      webSearch.summaryModel === "deepseek/deepseek-flash:off",
+      webSearch.summaryModel === "deepseek/deepseek-flash:low",
       "config",
-      `web-search.json summaryModel 应为 "deepseek/deepseek-flash:off"，当前为 ${JSON.stringify(webSearch.summaryModel)}`
+      `web-search.json summaryModel 应为 "deepseek/deepseek-flash:low"，当前为 ${JSON.stringify(webSearch.summaryModel)}`
     );
     assert(
       webSearch.exaApiKey === "$EXA_API_KEY",
@@ -307,9 +307,9 @@ function checkSubagentsAndHeadingLinks() {
     );
     assert(
       explore.data.model === "deepseek/deepseek-flash" &&
-        explore.data.thinking === "off",
+        explore.data.thinking === "low",
       "subagent",
-      `${explorePath} model/thinking 应为 deepseek/deepseek-flash / off`
+      `${explorePath} model/thinking 应为 deepseek/deepseek-flash / low`
     );
   }
 
@@ -324,9 +324,9 @@ function checkSubagentsAndHeadingLinks() {
       `${gpPath} exclude_extensions 必须包含 pi-observational-memory`
     );
     assert(
-      gp.data.model === "deepseek/deepseek-flash" && gp.data.thinking === "off",
+      gp.data.model === "deepseek/deepseek-flash" && gp.data.thinking === "low",
       "subagent",
-      `${gpPath} model/thinking 应为 deepseek/deepseek-flash / off`
+      `${gpPath} model/thinking 应为 deepseek/deepseek-flash / low`
     );
   }
 

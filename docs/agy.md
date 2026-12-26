@@ -51,7 +51,7 @@ Copy-Item -Recurse -Force home\.gemini\config\* "$HOME\.gemini\config\"
 
 > `config.json` 中启用了 [`agy-fast`](https://github.com/INK-Q/agy-fast)，但 `config/plugins/agy-fast/` 插件本体不入库，需先按插件仓库说明单独安装；未安装时该启用项无对应插件。
 
-若希望后续修改仓库规则即时生效（Linux / macOS / WSL2），可将 `GEMINI.md` 改为符号链接（代价：仓库移动或删除后会静默断链）：
+若仅在 **fork 后自维护**或**与作者环境一致**、且希望修改仓库规则即时生效（Linux / macOS / WSL2），可将 `GEMINI.md` 改为符号链接（代价：仓库移动或删除后会静默断链）；若需按下方「落地检查」修改其中的私有模型名或本机条目，请直接保留复制文件，不要建软链以免改脏仓库工作区：
 
 ```bash
 ln -sfn "$PWD/home/.gemini/GEMINI.md" ~/.gemini/GEMINI.md
@@ -83,8 +83,8 @@ npx agy-powerline configure  # 后续随时打开 TUI 调整主题与显示项
 | Skill | 触发方式 | 来源与安装 |
 |---|---|---|
 | `orca-cli`、`orchestration` | 常驻（自动触发） | 随 Orca 附带：桌面端执行 `orca skills install --skill orca-cli --skill orchestration --agent antigravity`（更新用 `orca skills update`）；按 [`docs/orca.md`](orca.md) 部署的 Linux server 包 CLI 名称为 `orca-ide`，将上述命令的 `orca` 替换为 `orca-ide` 即可 |
-| `google-developer-docs`、`microsoft-writing-style` | 常驻（自动触发） | 来自 `Neeeophytee/agent-stylebooks` |
-| [`gemini-frontend-design`](https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design)、`code-review-and-quality` | 手动触发（`disable-model-invocation: true`） | 安装后在各自 `SKILL.md` frontmatter 加上 `disable-model-invocation: true`，需要时用 `/<skill-name>` 调用 |
+| `google-developer-docs`、`microsoft-writing-style` | 常驻（自动触发） | 来自 [`Neeeophytee/agent-stylebooks`](https://github.com/Neeeophytee/agent-stylebooks) |
+| [`gemini-frontend-design`](https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design)、[`code-review-and-quality`](https://github.com/addyosmani/agent-skills/tree/main/skills/code-review-and-quality) | 手动触发（`disable-model-invocation: true`） | 安装后在各自 `SKILL.md` frontmatter 加上 `disable-model-invocation: true`，需要时用 `/<skill-name>` 调用 |
 
 - **方案拷问**：不安装 `grill-me` / `grill-with-docs` 等外部 skill，直接使用 agy 内建 `/grill-me`（一次一问、先查代码库；与同名 skill 冲突时内建优先）。
 - **升级回迁**：若 Orca 升级时把 `orca-cli` / `orchestration` 写回 `~/.agents/skills/`，手动移回 `~/.gemini/config/skills/` 即可，避免进入 pi 上下文。

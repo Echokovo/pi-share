@@ -5,7 +5,7 @@ description: 'General-purpose agent for researching complex questions, searching
 exclude_extensions: pi-ssh-tools, rpiv-ask-user-question-lean, pi-observational-memory
 disallowed_tools: subagent, notify, copy, move
 model: deepseek/deepseek-flash
-thinking: off
+thinking: low
 prompt_mode: append
 ---
 

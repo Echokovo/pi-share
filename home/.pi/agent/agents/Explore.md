@@ -6,7 +6,7 @@ exclude_extensions: pi-ssh-tools, rpiv-ask-user-question-lean, pi-observational-
 disallowed_tools: subagent, notify
 tools: read, bash, grep, find, ls
 model: deepseek/deepseek-flash
-thinking: off
+thinking: low
 prompt_mode: replace
 ---
 

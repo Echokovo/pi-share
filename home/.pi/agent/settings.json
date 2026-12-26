@@ -63,7 +63,7 @@
     "model": {
       "provider": "deepseek",
       "id": "deepseek-flash",
-      "thinking": "off"
+      "thinking": "low"
     },
     "showWorkerNotifications": false
   },

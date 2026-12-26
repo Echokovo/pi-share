@@ -4,12 +4,6 @@
 
 The author's daily-driver AI coding workflow configuration: **Orca** acts as the multi-session runtime and orchestration layer, **agy** (Antigravity CLI) handles design planning and task dispatch, and **pi** handles execution — both directly for smaller daily tasks and as a dispatched Orca worker. Contains no private endpoints or secrets; **the pi config works out of the box with design trade-offs documented alongside every choice**, while agy and Orca are optional add-ons.
 
-The pi config targets **Pi 1.10.0** (all listed settings work on 1.6.1+).
-
-> 🧭 **Contents**: [1. Workflow overview](#1-workflow-overview) · [2. Quick start](#2-quick-start) · [3. pi](#3-pi-execution--daily-tasks) · [4. agy](#4-agy-planning--orchestration) · [5. Orca](#5-orca-multi-session-runtime--orchestration) · [6. Shared layer](#6-shared-layer-skills--rules) · [Repository layout](#repository-layout)
->
-> The extension stack, subagents, memory scheduling, and budget rules are **general and reusable**. A few machine-specific entries in the author's live rule files are listed in [Post-install checklist](#post-install-checklist) so you can trim them cleanly.
->
 > **Language note**: Deep-dive component guides under `docs/` are currently in Chinese.
 
 ---
@@ -24,24 +18,13 @@ The pi config targets **Pi 1.10.0** (all listed settings work on 1.6.1+).
 
 ![pi-share workflow: Orca runtime, agy planning and orchestration, pi execution](docs/assets/workflow-en.svg)
 
-**Each component works independently**: pi can be deployed standalone; agy and pi rules do not depend on each other; Orca is only needed for persistent multi-session management and cross-agent orchestration (tmux / Zellij is enough if you only want terminal panes).
-
-### Cross-platform compatibility
-
-| Component | Linux / WSL2 | macOS | Native Windows | Notes |
-|---|---|---|---|---|
-| **pi** | ✅ Ready | ✅ Ready | ✅ Ready | `home/.pi/agent/` maps to `%USERPROFILE%\.pi\agent\`; `Explore.md` read-only command examples assume POSIX tools (adjust on Windows if not using Git Bash) |
-| **agy** | ✅ Ready | ✅ Ready | ✅ Ready | `home/.gemini/` maps to `%USERPROFILE%\.gemini\`; `agy-fast` and `agy-powerline` are Node.js-based |
-| **Orca (Desktop app)** | ✅ Official app | ✅ Official app | ✅ Official app | **Recommended for native Windows, macOS, and desktop Linux** — no headless setup required |
-| **Orca (Headless server + Web)** | ✅ Native | ⚠️ Prefer Desktop app | ⚠️ Server needs Linux/WSL; browser runs on Windows | Only WSL2 + Windows accessing `127.0.0.1` needs `networkingMode=Mirrored` in `.wslconfig` |
+**Each component works independently**: pi can be deployed standalone; agy and pi rules do not depend on each other; Orca is only needed for persistent multi-session management and cross-agent orchestration.
 
 ---
 
-## 2. Quick start
+## 2. Quick start (pi setup; agy / Orca optional)
 
-The steps below deploy **pi** (the execution layer, usable standalone). To add agy and Orca, see [Step 4](#step-4-add-agy-and-orca-optional).
-
-> 🌐 **Environment note**: commands below default to bash (Linux / WSL2 / macOS), with collapsible **native Windows (PowerShell)** equivalents in Steps 2 and 3. The JSON / Markdown files under `home/` are cross-platform; `AGENTS.md` and `GEMINI.md` are the author's live rule files and include a few WSL2 / machine-specific notes listed in [Post-install checklist](#post-install-checklist).
+This repo works **standalone with pi** — pi is the execution layer, deployed by Steps 1–3; agy and Orca are extensions: once pi runs, add them any time via [Step 4](#step-4-add-agy-and-orca-optional). Want an agent to probe your environment and handle every choice (including component scope)? Expand the block below.
 
 <details>
 <summary>💡 <strong>Let an agent install it for you</strong> — click to copy a one-shot setup prompt (for pi / agy / OpenCode / Claude Code)</summary>
@@ -63,6 +46,8 @@ Follow these three steps strictly:
 ```
 
 </details>
+
+> 🌐 **Environment note**: commands default to bash (Linux / WSL2 / macOS), with collapsible **native Windows (PowerShell)** equivalents in Steps 2 and 3. Configs under `home/` are cross-platform; see the [Post-install checklist](#post-install-checklist) for author machine-specific notes and [Cross-platform compatibility](#cross-platform-compatibility) for OS support details.
 
 ### Step 1: Prepare dependencies & extension list
 
@@ -105,7 +90,7 @@ Copy-Item -Recurse -Force home\.pi\agent\* "$HOME\.pi\agent\"
 
 </details>
 
-> 💡 **Optional symlink (Linux / macOS / WSL2)**: symlink `AGENTS.md` if you want repo edits to take effect immediately (trade-off: moving or deleting the repo breaks the link silently):
+> 💡 **Optional symlink (Linux / macOS / WSL2)**: only recommended if you **fork and maintain your own copy** or share the author's environment and want repo edits to take effect immediately (trade-off: moving or deleting the repo breaks the link silently). If you plan to trim machine-specific rules per the Post-install checklist below, keep the copied file instead of symlinking so you do not dirty the cloned repo:
 >
 > ```bash
 > ln -sfn "$PWD/home/.pi/agent/AGENTS.md" ~/.pi/agent/AGENTS.md
@@ -119,7 +104,8 @@ Review these two groups after copying:
 - **`settings.json` → `pi-channels` / `pi-ask-reminder`**: replace `recipient` with your own chat ID and configure adapter credentials per `@amaster.ai/pi-channels` docs. **If you do not need notifications yet, disable timeout reminders explicitly** — because `settings.json` omits the enabled-by-default `pi-ask-reminder` block, add `"pi-ask-reminder": { "enabled": false }` at the top level so placeholder routes do not error on timeout.
 - **`web-search.json`**: `allowRemoteHostedProviders: true` sends target URLs to Jina's hosted reader; set it to `false` for private/intranet URLs, and remove `exaApiKey` if you do not use Exa.
 
-**2. Author machine-specific rules & preferences (trim freely)**
+<details>
+<summary><strong>2. Author machine-specific rules & preferences (trim freely)</strong></summary>
 
 > [`home/.pi/agent/AGENTS.md`](home/.pi/agent/AGENTS.md) is the author's live rule file and contains items specific to the author's WSL2 setup. **On native Windows, macOS, plain Linux, or machines without those tools, delete or replace the inapplicable bullets.**
 
@@ -130,6 +116,8 @@ Review these two groups after copying:
   - `sudo` without `NOPASSWD` note (not applicable on native Windows);
   - Feishu notification format and Orca worker rules (active only when launched as a supervised Orca worker; delete the section if you do not use Orca).
 - **`home/.pi/agent/settings.json`**: aesthetic and ergonomics choices (`theme`, `defaultThinkingLevel`, `tokenSpeed`, and `terminal.images` — already set to cross-platform `"auto"`, switch to `"kitty"` if your terminal uses the Kitty graphics protocol).
+
+</details>
 
 ### Step 3: Configure models & environment variables
 
@@ -176,7 +164,7 @@ pi has two entry points in the workflow: **direct chat** for smaller daily tasks
 
 Three core goals drive the pi setup:
 1. **Low-noise terminal view**: collapse tool calls (`@luan.sh/pi-collapse-transcript` + two bundled helper extensions) and reasoning blocks (`hideThinkingBlock: true`, `treeFilterMode: "no-tools"`) so scrollback stays focused on conversation and results.
-2. **Three-tier budget routing**: keep flagship models on the main thread while pinning observational memory (`settings.json`), subagents (`agents/*.md`), and web summaries (`web-search.json`) to `deepseek/deepseek-flash` with thinking off.
+2. **Three-tier budget routing**: keep flagship models on the main thread while pinning observational memory (`settings.json`), subagents (`agents/*.md`), and web summaries (`web-search.json`) to `deepseek/deepseek-flash` with `thinking: low`.
 3. **Long-session accuracy**: cap declared `contextWindow` at 500k in local `~/.pi/agent/models.json` (not committed) with `compactAfterTokensRatio: 0.4`, keeping sessions inside a sharp 0–200k working window instead of degrading in the middle.
 
 ![pi-share architecture: three-tier model routing and 500k context window cap](docs/assets/architecture-en.svg)
@@ -273,6 +261,22 @@ home/                  # Mirrors ~ layout; never place .pi/ directly at repo roo
     ├── GEMINI.md      # Global agy rules (author's live file)
     └── config/        # config.json (swarm disabled, agy-fast enabled), agents/lean.md
 ```
+
+---
+
+## Cross-platform compatibility
+
+<details>
+<summary>🌐 Expand the compatibility matrix (pi / agy / Orca × Linux / macOS / Windows)</summary>
+
+| Component | Linux / WSL2 | macOS | Native Windows | Notes |
+|---|---|---|---|---|
+| **pi** | ✅ Ready | ✅ Ready | ✅ Ready | `home/.pi/agent/` maps to `%USERPROFILE%\.pi\agent\`; `Explore.md` read-only command examples assume POSIX tools (adjust on Windows if not using Git Bash) |
+| **agy** | ✅ Ready | ✅ Ready | ✅ Ready | `home/.gemini/` maps to `%USERPROFILE%\.gemini\`; `agy-fast` and `agy-powerline` are Node.js-based |
+| **Orca (Desktop app)** | ✅ Official app | ✅ Official app | ✅ Official app | **Recommended for native Windows, macOS, and desktop Linux** — no headless setup required |
+| **Orca (Headless server + Web)** | ✅ Native | ⚠️ Prefer Desktop app | ⚠️ Server needs Linux/WSL; browser runs on Windows | Only WSL2 + Windows accessing `127.0.0.1` needs `networkingMode=Mirrored` in `.wslconfig` |
+
+</details>
 
 ---
 

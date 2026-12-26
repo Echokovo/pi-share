@@ -8,7 +8,7 @@ Orca 并非只能按无头服务端运行，请按自己的实际环境选择其
 
 | 形态 | 适用人群 | 接入方式 |
 |---|---|---|
-| **官方桌面端（推荐单机用户）** | **全套 Windows 原生 / macOS / 桌面 Linux** | 直接从 [Orca Releases](https://github.com/stablyai/orca/releases) 安装官方桌面客户端即可开箱使用（含原生通知、打开本地编辑器、内置浏览器等能力），**无需阅读下文无头服务端部署步骤** |
+| **官方桌面端（推荐单机用户）** | **全套 Windows 原生 / macOS / 桌面 Linux** | 直接从 [Orca Releases](https://github.com/stablyai/orca/releases) 安装官方桌面客户端即可开箱使用（含原生通知、打开本地编辑器、内置浏览器等能力），**无需阅读下文无头服务端部署章节**（下节可选的 [Bots](#bots可选定时值守与消息入口) 桌面端同样适用） |
 | **无头服务端 + Web 瘦客户端（作者方案）** | **WSL2 + Windows 宿主机**、远程 Linux 服务器，或希望多端轻量访问且不装 Electron 桌面端 | 按下文在 Linux / WSL2 部署 `orca-server` 并通过浏览器接入 |
 
 > 若仅需单机终端多开 pane、不需要跨 agent 调度，直接使用 tmux / Zellij 即可，不必部署 Orca。
@@ -80,7 +80,7 @@ orca-ide serve service status
 ps -eo args | grep orcad-server.js | grep -v grep
 curl -sI http://127.0.0.1:6768/web-index.html | head -n 1
 
-# 取一条 Web 客户端配对链接（不重启服务，已连客户端不受影响）
+# 取一条 Web 客户端配对链接（不重启服务，已连客户端不受影响；未装 jq 可去掉管道直接看 JSON 输出）
 orca-ide pair --address 127.0.0.1 --json | jq -r .result.webClientUrl
 ```
 
